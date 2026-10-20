@@ -1,0 +1,197 @@
+# Neovim config
+
+**Start with `SETUP-GUIDE.md`**: step by step, what to install on
+the Mac and what to install in the Lima VM.
+
+## Where things run
+
+Neovim, its plugins and every tool below live **inside the Lima VM**. That
+includes `tree-sitter-cli`, because parsers are compiled where Neovim runs.
+
+The **Mac** only provides the terminal window:
+
+- A terminal with 24-bit colour and OSC 52 clipboard support:
+  **Ghostty** (works out of the box) or **iTerm2** (enable *Settings >
+  General > Selection > Applications in terminal may access clipboard*).
+- Font: `brew install --cask font-iosevka`, then select it in the terminal.
+- Option as Meta, so the `Alt` bindings work:
+  Ghostty: `macos-option-as-alt = true` in its config.
+  iTerm2: *Profiles > Keys > Left Option key: Esc+*.
+
+## Install in the Lima VM (Debian/Ubuntu)
+
+Copy this folder into the VM (Lima mounts your Mac home read-only by default,
+so copying from there works), then from inside the VM:
+
+```sh
+bash install-linux.sh
+source ~/.bashrc
+nvim                     # first start installs plugins, parsers, servers
+```
+
+The script installs into `~/.local`, copies the config to `~/.config/nvim`
+and `extras/tmux.conf` to `~/.config/tmux/tmux.conf`:
+
+| Tool              | How                         | Needed by                              |
+| ----------------- | --------------------------- | -------------------------------------- |
+| Neovim 0.12+      | official release tarball    | everything (apt's version is too old)  |
+| `tree-sitter-cli` | prebuilt release binary     | building parsers (not from npm)        |
+| `tmux`            | apt                         | terminal multiplexer (config below)    |
+| `git`             | apt                         | lazy.nvim, Neogit                      |
+| `ripgrep`         | apt                         | fzf-lua project grep                   |
+| `fzf`             | apt                         | fzf-lua                                |
+| `fd`              | apt (`fd-find`, symlinked)  | fzf-lua file search                    |
+| C compiler, make  | apt (`build-essential`)     | tree-sitter parsers                    |
+| `node`, `npm`     | apt                         | ts_ls and prettierd (via Mason)        |
+| `unzip`, `curl`   | apt                         | Mason downloads                        |
+| `rustfmt`         | rustup                      | formatting Rust on save                |
+
+## Clipboard in the VM
+
+The VM has no clipboard of its own, so `lua/config/options.lua` switches to
+OSC 52 there: `<space>y` sends the text through the terminal to the macOS
+clipboard. To paste from macOS into Neovim, use Cmd-V in the terminal.
+
+## tmux
+
+Start with `tmux`, or `tmux new -s work` for a named session. Prefix is
+`Ctrl-a`.
+
+| Keys                | Action                              |
+| ------------------- | ----------------------------------- |
+| `prefix |` / `-`    | Split side by side / top and bottom |
+| `prefix h j k l`    | Move between panes                  |
+| `prefix c`          | New window                          |
+| `prefix 1`..`9`     | Jump to window                      |
+| `prefix d`          | Detach (session keeps running)      |
+| `tmux attach`       | Reattach                            |
+| `prefix [`          | Copy mode (`v` select, `y` copy)    |
+| `prefix r`          | Reload tmux config                  |
+
+The config sets true colour, a short escape time (so Esc and `Alt` keys work
+in Neovim) and forwards OSC 52, so copying inside tmux still reaches the Mac.
+
+**Ghostty users:** Ghostty sets `TERM=xterm-ghostty`, which the VM doesn't
+know about by default. If you see "unknown terminal" errors, copy its terminfo
+into the VM once, from the Mac:
+
+```sh
+infocmp -x xterm-ghostty | limactl shell default tic -x -
+```
+
+(replace `default` with your VM's name).
+
+## Running directly on macOS instead
+
+```sh
+xcode-select --install
+brew install neovim tmux git ripgrep fzf fd tree-sitter-cli node
+rustup component add rustfmt
+cp -r nvim ~/.config/nvim
+mkdir -p ~/.config/tmux && cp nvim/extras/tmux.conf ~/.config/tmux/tmux.conf
+```
+
+Check health with `:checkhealth`, `:Lazy`, `:Mason`, `:ConformInfo`.
+
+## Theme
+
+Set `vim.g.theme` in `lua/config/options.lua`:
+
+- `"gruvbox"` (default): hard contrast, pure black background, yellow
+  keywords. Tweak colours in `lua/plugins/gruvbox.lua`.
+- `"fleury"`: your Fleury theme.
+
+## Adding a language
+
+Edit `languages.lua` and restart:
+
+- `treesitter`: parser name, e.g. `"python"`
+- `lsp`: server name, e.g. `"pyright"`
+- `tools`: formatter from Mason, e.g. `"ruff"`
+- `formatters`: which formatter runs on save, e.g. `python = { "ruff_format" }`
+
+## Keymaps (leader is Space)
+
+### Finding things (fzf-lua)
+
+| Keys             | Action                    |
+| ---------------- | ------------------------- |
+| `<space>f`       | Find file                 |
+| `Ctrl-p`         | Find file in git repo     |
+| `<space>b`       | Switch buffer             |
+| `<space>/`       | Grep project              |
+| `<space>*`       | Grep word under cursor    |
+| `<space>o`       | Recent files              |
+| `<space>x`       | Command palette (M-x)     |
+| `<space>?`       | Search help               |
+| `<space><space>` | Resume last search        |
+
+### Files, git, build
+
+| Keys              | Action                         |
+| ----------------- | ------------------------------ |
+| `-` or `<space>d` | Oil (dired-style file manager) |
+| `<space>g`        | Neogit (Magit)                 |
+| `<space>u`        | Undo tree                      |
+| `<space>a`        | Harpoon: pin file              |
+| `<space>h`        | Harpoon: menu                  |
+| `<space>1`..`5`   | Harpoon: jump to file 1..5     |
+| `<space>c`        | Compile (prompts for command)  |
+| `<space>r`        | Recompile                      |
+| `]e` / `[e`       | Next / previous compile error  |
+
+### Code (LSP)
+
+| Keys                    | Action                                          |
+| ----------------------- | ----------------------------------------------- |
+| `gd` / `gD`             | Definition / declaration                        |
+| `K`                     | Hover docs                                      |
+| `grn` `gra` `grr` `gri` | Rename, code action, references, implementation |
+| `[d` / `]d`             | Previous / next diagnostic                      |
+| `<space>lr` / `la`      | Rename / code action                            |
+| `<space>lf`             | Format buffer                                   |
+| `<space>ld`             | Show diagnostic message                         |
+| `<space>lq`             | All diagnostics in quickfix                     |
+| `<space>ls` / `lS`      | Symbols in file / project                       |
+| `<space>lR`             | References (fuzzy picker)                       |
+| `<space>=`              | Format buffer (also runs on save)               |
+
+### Windows, buffers, terminal
+
+| Keys                     | Action                                       |
+| ------------------------ | -------------------------------------------- |
+| `Ctrl-s` / `Ctrl-q`      | Save / close window                          |
+| `Ctrl-h/j/k/l`           | Move between windows                         |
+| `Tab` / `Shift-Tab`      | Next / previous window                       |
+| `<space>wv` / `ws`       | Split vertically / horizontally              |
+| `<space>wh/wl/wj/wk`     | Resize (takes a count: `10<space>wl`)        |
+| `<space>w=`              | Equalise windows                             |
+| `<space>Tab`             | Alternate buffer                             |
+| `<space>q`               | Close buffer                                 |
+| `<space>ee` / `e.` / `e,`| Oil here / in hsplit / in vsplit             |
+| `<space>tt` / `t.` / `t,`| Toggle terminal: fullscreen / bottom / right |
+| `Esc` (in terminal)      | Back to normal mode                          |
+| `Ctrl-q` (in terminal)   | Close terminal window                        |
+
+Arrow keys are disabled in normal mode, use `hjkl`. In oil, `Ctrl-h` and
+`Ctrl-l` keep oil's meaning (split / refresh).
+
+### Editing
+
+| Keys                       | Action                                  |
+| -------------------------- | --------------------------------------- |
+| `J` / `K` (visual)         | Move selected lines down / up           |
+| `Alt-n` / `Alt-p`          | Move line(s) down / up                  |
+| `Ctrl-,` or `<space>,`     | Duplicate line                          |
+| `<space>s`                 | Replace word under cursor in file       |
+| `<space>p` (visual)        | Paste over selection, keep yanked text  |
+| `<space>y` / `<space>Y`    | Yank to system clipboard (line)         |
+| `Ctrl-n`                   | Multiple cursors on next match          |
+| `ysiw"` `cs"'` `ds(`       | Surround: add, change, delete           |
+| `gcc` / `gc`               | Comment line / selection (built in)     |
+| `<space>X`                 | Make current file executable            |
+
+Completion (insert mode): `Ctrl-space` open, `Ctrl-n`/`Ctrl-p` move,
+`Ctrl-y` accept, `Ctrl-e` close.
+
+Pause after pressing `<space>` and which-key shows all of the above.

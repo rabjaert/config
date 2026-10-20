@@ -1,0 +1,134 @@
+-- General keymaps. Plugin keymaps live in their plugin file.
+local map = vim.keymap.set
+
+-- move-text (M-p / M-n in his Emacs)
+map("n", "<M-p>", "<cmd>m .-2<cr>==", { desc = "Move line up" })
+map("n", "<M-n>", "<cmd>m .+1<cr>==", { desc = "Move line down" })
+map("v", "<M-p>", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
+map("v", "<M-n>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
+
+-- rc/duplicate-line (C-, in his Emacs). Many terminals cannot send C-,
+-- so <leader>, is a fallback.
+local function duplicate_line()
+  local col = vim.api.nvim_win_get_cursor(0)[2]
+  vim.cmd("t.")
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  vim.api.nvim_win_set_cursor(0, { row, col })
+end
+map("n", "<C-,>", duplicate_line, { desc = "Duplicate line" })
+map("n", "<leader>,", duplicate_line, { desc = "Duplicate line" })
+
+----------------------------------------------------------------------
+-- ThePrimeagen's remaps
+----------------------------------------------------------------------
+-- Move selected lines with J / K
+map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
+map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
+
+-- Join lines without moving the cursor
+map("n", "J", "mzJ`z", { desc = "Join lines (keep cursor)" })
+
+-- Keep the cursor centered when scrolling and searching
+map("n", "<C-d>", "<C-d>zz", { desc = "Half page down (centered)" })
+map("n", "<C-u>", "<C-u>zz", { desc = "Half page up (centered)" })
+map("n", "n", "nzzzv", { desc = "Next match (centered)" })
+map("n", "N", "Nzzzv", { desc = "Previous match (centered)" })
+
+-- Paste over a selection without losing what you yanked
+map("x", "<leader>p", [["_dP]], { desc = "Paste without yanking" })
+
+-- Yank to the system clipboard
+map({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to clipboard" })
+map("n", "<leader>Y", [["+Y]], { desc = "Yank line to clipboard" })
+
+-- Search and replace the word under the cursor in the whole file
+map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
+  { desc = "Replace word under cursor" })
+
+-- Make the current file executable
+map("n", "<leader>X", "<cmd>!chmod +x %<cr>", { silent = true, desc = "chmod +x file" })
+
+-- Q is Ex mode, which nobody wants
+map("n", "Q", "<nop>")
+
+----------------------------------------------------------------------
+-- Your keymaps (merged from your old lua/keymaps.lua)
+----------------------------------------------------------------------
+-- Space is the leader, so it shouldn't also move the cursor
+map("n", "<Space>", "<Nop>", { desc = "Leader" })
+
+-- Disable arrow keys (force hjkl)
+for _, key in ipairs({ "<Left>", "<Right>", "<Up>", "<Down>" }) do
+  map("n", key, "<Nop>", { desc = "Disabled" })
+end
+
+-- Saving / quitting
+map({ "n", "i", "v" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save" })
+map({ "n", "i", "v" }, "<C-q>", "<cmd>q<cr>", { desc = "Quit window" })
+
+-- Window navigation
+map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
+map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
+map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
+map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
+-- Note: in most terminals <Tab> and <C-i> are the same key, so this also
+-- replaces <C-i> (jump forward). Ghostty can tell them apart.
+map("n", "<Tab>", "<C-w>w", { desc = "Next window" })
+map("n", "<S-Tab>", "<C-w>W", { desc = "Previous window" })
+
+-- Window resizing (takes a count: 10<space>wl)
+map("n", "<leader>wh", "<cmd>execute 'vertical resize -' . v:count1<cr>", { desc = "Shrink width" })
+map("n", "<leader>wl", "<cmd>execute 'vertical resize +' . v:count1<cr>", { desc = "Grow width" })
+map("n", "<leader>wj", "<cmd>execute 'resize +' . v:count1<cr>", { desc = "Grow height" })
+map("n", "<leader>wk", "<cmd>execute 'resize -' . v:count1<cr>", { desc = "Shrink height" })
+map("n", "<leader>w=", "<C-w>=", { desc = "Equalise windows" })
+map("n", "<leader>wv", "<C-w>v", { desc = "Split vertically" })
+map("n", "<leader>ws", "<C-w>s", { desc = "Split horizontally" })
+
+-- Buffers (<space>b picks a buffer via fzf-lua)
+map("n", "<leader><Tab>", "<C-^>", { desc = "Alternate buffer" })
+map("n", "<leader>q", "<cmd>bd<cr>", { desc = "Close buffer" })
+
+-- Quickfix: <space>Enter opens the entry in a split on the right
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function()
+    map("n", "<leader><CR>", "<C-w><CR><C-w>L", { buffer = true, desc = "Open in vsplit" })
+  end,
+})
+
+-- Explorer (oil). `-` also opens oil in the current window.
+map("n", "<leader>ee", "<cmd>Oil<cr>", { desc = "Explorer" })
+map("n", "<leader>e.", "<cmd>split | Oil<cr>", { desc = "Explorer in hsplit" })
+map("n", "<leader>e,", "<cmd>vsplit | Oil<cr>", { desc = "Explorer in vsplit" })
+
+-- Terminal: one persistent shell, toggled in different layouts.
+-- Inside it: Esc for normal mode, Ctrl-q to close.
+local term_buf, term_win = nil, nil
+
+local function toggle_terminal(cmd)
+  if term_win and vim.api.nvim_win_is_valid(term_win) then
+    vim.api.nvim_win_close(term_win, false)
+    term_win = nil
+    return
+  end
+
+  if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
+    vim.cmd(cmd)
+    vim.api.nvim_win_set_buf(0, term_buf)
+  else
+    vim.cmd(cmd)
+    term_buf = vim.api.nvim_get_current_buf()
+    vim.fn.jobstart(vim.o.shell, { term = true })
+    -- Buffer-local, so Esc still closes fzf-lua (which also runs in a terminal)
+    map("t", "<Esc>", [[<C-\><C-n>]], { buffer = term_buf, desc = "Exit terminal mode" })
+    map("t", "<C-q>", [[<C-\><C-n><cmd>q<cr>]], { buffer = term_buf, desc = "Close terminal" })
+  end
+
+  term_win = vim.api.nvim_get_current_win()
+  vim.cmd("startinsert")
+end
+
+map("n", "<leader>tt", function() toggle_terminal("enew") end, { desc = "Terminal fullscreen" })
+map("n", "<leader>t.", function() toggle_terminal("botright 15new") end, { desc = "Terminal hsplit" })
+map("n", "<leader>t,", function() toggle_terminal("botright vnew") end, { desc = "Terminal vsplit" })

@@ -1,0 +1,40 @@
+-- LSP behaviour. Servers are installed and enabled by mason-lspconfig
+-- (see lua/plugins/mason-lspconfig.lua); this file only sets how they act.
+-- Completion is handled by blink.cmp, formatting by conform.nvim.
+
+-- Tell every server what blink.cmp's completion supports (snippets etc.)
+vim.lsp.config("*", {
+  capabilities = require("blink.cmp").get_lsp_capabilities(),
+})
+
+vim.diagnostic.config({
+  virtual_text = true,   -- inline messages, since the sign column is off
+  signs = false,
+  underline = true,
+  severity_sort = true,
+})
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
+  callback = function(args)
+    -- Built-in defaults already give: K hover, grn rename, gra code action,
+    -- grr references, gri implementation, [d / ]d diagnostics.
+    -- Everything else LSP lives under <space>l.
+    local function bmap(lhs, rhs, desc)
+      vim.keymap.set("n", lhs, rhs, { buffer = args.buf, silent = true, desc = "LSP: " .. desc })
+    end
+    local fzf = function(name) return function() require("fzf-lua")[name]() end end
+
+    bmap("gd", vim.lsp.buf.definition, "Go to definition")
+    bmap("gD", vim.lsp.buf.declaration, "Go to declaration")
+
+    bmap("<leader>lr", vim.lsp.buf.rename, "Rename symbol")
+    bmap("<leader>la", vim.lsp.buf.code_action, "Code action")
+    bmap("<leader>lf", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, "Format buffer")
+    bmap("<leader>ld", vim.diagnostic.open_float, "Show diagnostic")
+    bmap("<leader>lq", function() vim.diagnostic.setqflist({ open = true }) end, "All diagnostics")
+    bmap("<leader>ls", fzf("lsp_document_symbols"), "Symbols in file")
+    bmap("<leader>lS", fzf("lsp_live_workspace_symbols"), "Symbols in project")
+    bmap("<leader>lR", fzf("lsp_references"), "References (fuzzy)")
+  end,
+})

@@ -1,0 +1,35 @@
+return {
+	treesitter = {
+		"c",
+		"lua",
+		"rust",
+		"typescript",
+		"tsx",
+		"javascript",
+		"json",
+		"toml",
+		"markdown",
+	},
+
+	lsp = {
+		"rust_analyzer",
+		"ts_ls",
+		"lua_ls",
+	},
+
+	tools = {
+		"prettierd",
+		"stylua",
+	},
+
+	formatters = {
+		lua = { "stylua" },
+		rust = { "rustfmt" }, -- comes with rustup, not Mason
+		typescript = { "prettierd" },
+		typescriptreact = { "prettierd" },
+		javascript = { "prettierd" },
+		javascriptreact = { "prettierd" },
+		json = { "prettierd" },
+		markdown = { "prettierd" },
+	},
+}
