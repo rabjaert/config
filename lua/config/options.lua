@@ -6,33 +6,69 @@ vim.g.maplocalleader = " "
 vim.g.theme = "fleury"
 
 local o = vim.opt
+
+-- Linjenummer
 o.number = true
-o.relativenumber = true -- display-line-numbers-type 'relative
-o.expandtab = true -- indent-tabs-mode nil
-o.tabstop = 4
-o.shiftwidth = 4
-o.softtabstop = 4
-o.smartindent = true
+o.relativenumber = true
+o.cursorline = true
+o.cursorlineopt = "number" -- uthev bare linjenummeret
+o.signcolumn = "no"
+
+-- Innrykk: 2 mellomrom
+o.expandtab = true
+o.tabstop = 2
+o.shiftwidth = 2
+o.softtabstop = -1 -- følger shiftwidth
+
+-- Visning
 o.wrap = false
 o.scrolloff = 5
+o.smoothscroll = true
 o.termguicolors = true
-o.cursorline = false
-o.signcolumn = "no"
-o.laststatus = 2
-o.mouse = "" -- keyboard only
+o.laststatus = 3 -- én statuslinje for alle vinduer
+o.colorcolumn = "100"
+o.winborder = "rounded" -- avrundede kanter på flytende vinduer (0.11+)
+o.fillchars = { eob = " " } -- fjern ~ etter slutten av filen
+o.list = true
+o.listchars = {
+	tab = "» ",
+	trail = "·",
+	nbsp = "␣",
+	leadmultispace = "│ ", -- innrykkslinjer
+	extends = "›",
+	precedes = "‹",
+}
+o.guifont = "Iosevka:h20" -- for GUI-er som Neovide
+
+-- Input
+o.mouse = "" -- kun tastatur
+o.virtualedit = "block" -- <C-v> kan gå forbi slutten av korte linjer
+
+-- Filer
 o.swapfile = false
 o.backup = false
 o.undofile = true
+
+-- Søk
 o.ignorecase = true
 o.smartcase = true
 o.hlsearch = false
 o.incsearch = true
+o.inccommand = "split" -- live forhåndsvisning av :s
+
+-- Vinduer
 o.splitright = true
 o.splitbelow = true
-o.list = true -- whitespace-mode
-o.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-o.guifont = "Iosevka:h20" -- for GUIs like Neovide; use Iosevka in your terminal too
+
+-- Completion
 o.completeopt = { "menuone", "noselect", "popup" }
+
+-- Blink teksten du kopierer
+vim.api.nvim_create_autocmd("TextYankPost", {
+	callback = function()
+		vim.hl.on_yank({ timeout = 200 })
+	end,
+})
 
 -- Command-line completion
 o.path:append("**")

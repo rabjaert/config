@@ -9,11 +9,12 @@ return {
 		"json",
 		"toml",
 		"markdown",
+		"python",
 	},
 
 	lsp = {
 		"rust_analyzer",
-		"ts_ls",
+		"tsc",
 		"lua_ls",
 	},
 
