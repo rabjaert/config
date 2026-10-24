@@ -10,10 +10,10 @@ map("v", "<M-n>", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
 -- rc/duplicate-line (C-, in his Emacs). Many terminals cannot send C-,
 -- so <leader>, is a fallback.
 local function duplicate_line()
-  local col = vim.api.nvim_win_get_cursor(0)[2]
-  vim.cmd("t.")
-  local row = vim.api.nvim_win_get_cursor(0)[1]
-  vim.api.nvim_win_set_cursor(0, { row, col })
+	local col = vim.api.nvim_win_get_cursor(0)[2]
+	vim.cmd("t.")
+	local row = vim.api.nvim_win_get_cursor(0)[1]
+	vim.api.nvim_win_set_cursor(0, { row, col })
 end
 map("n", "<C-,>", duplicate_line, { desc = "Duplicate line" })
 map("n", "<leader>,", duplicate_line, { desc = "Duplicate line" })
@@ -40,10 +40,11 @@ map("x", "<leader>p", [["_dP]], { desc = "Paste without yanking" })
 -- Yank to the system clipboard
 map({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to clipboard" })
 map("n", "<leader>Y", [["+Y]], { desc = "Yank line to clipboard" })
+map({ "n", "v" }, "<leader>p", [["+p]], { desc = "Paste from clipboard" })
+map("n", "<leader>P", [["+P]], { desc = "Paste from clipboard above" })
 
 -- Search and replace the word under the cursor in the whole file
-map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
-  { desc = "Replace word under cursor" })
+map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
 
 -- Make the current file executable
 map("n", "<leader>X", "<cmd>!chmod +x %<cr>", { silent = true, desc = "chmod +x file" })
@@ -59,7 +60,7 @@ map("n", "<Space>", "<Nop>", { desc = "Leader" })
 
 -- Disable arrow keys (force hjkl)
 for _, key in ipairs({ "<Left>", "<Right>", "<Up>", "<Down>" }) do
-  map("n", key, "<Nop>", { desc = "Disabled" })
+	map("n", key, "<Nop>", { desc = "Disabled" })
 end
 
 -- Saving / quitting
@@ -91,10 +92,10 @@ map("n", "<leader>q", "<cmd>bd<cr>", { desc = "Close buffer" })
 
 -- Quickfix: <space>Enter opens the entry in a split on the right
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "qf",
-  callback = function()
-    map("n", "<leader><CR>", "<C-w><CR><C-w>L", { buffer = true, desc = "Open in vsplit" })
-  end,
+	pattern = "qf",
+	callback = function()
+		map("n", "<leader><CR>", "<C-w><CR><C-w>L", { buffer = true, desc = "Open in vsplit" })
+	end,
 })
 
 -- Explorer (oil). `-` also opens oil in the current window.
@@ -107,28 +108,34 @@ map("n", "<leader>e,", "<cmd>vsplit | Oil<cr>", { desc = "Explorer in vsplit" })
 local term_buf, term_win = nil, nil
 
 local function toggle_terminal(cmd)
-  if term_win and vim.api.nvim_win_is_valid(term_win) then
-    vim.api.nvim_win_close(term_win, false)
-    term_win = nil
-    return
-  end
+	if term_win and vim.api.nvim_win_is_valid(term_win) then
+		vim.api.nvim_win_close(term_win, false)
+		term_win = nil
+		return
+	end
 
-  if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
-    vim.cmd(cmd)
-    vim.api.nvim_win_set_buf(0, term_buf)
-  else
-    vim.cmd(cmd)
-    term_buf = vim.api.nvim_get_current_buf()
-    vim.fn.jobstart(vim.o.shell, { term = true })
-    -- Buffer-local, so Esc still closes fzf-lua (which also runs in a terminal)
-    map("t", "<Esc>", [[<C-\><C-n>]], { buffer = term_buf, desc = "Exit terminal mode" })
-    map("t", "<C-q>", [[<C-\><C-n><cmd>q<cr>]], { buffer = term_buf, desc = "Close terminal" })
-  end
+	if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
+		vim.cmd(cmd)
+		vim.api.nvim_win_set_buf(0, term_buf)
+	else
+		vim.cmd(cmd)
+		term_buf = vim.api.nvim_get_current_buf()
+		vim.fn.jobstart(vim.o.shell, { term = true })
+		-- Buffer-local, so Esc still closes fzf-lua (which also runs in a terminal)
+		map("t", "<Esc>", [[<C-\><C-n>]], { buffer = term_buf, desc = "Exit terminal mode" })
+		map("t", "<C-q>", [[<C-\><C-n><cmd>q<cr>]], { buffer = term_buf, desc = "Close terminal" })
+	end
 
-  term_win = vim.api.nvim_get_current_win()
-  vim.cmd("startinsert")
+	term_win = vim.api.nvim_get_current_win()
+	vim.cmd("startinsert")
 end
 
-map("n", "<leader>tt", function() toggle_terminal("enew") end, { desc = "Terminal fullscreen" })
-map("n", "<leader>t.", function() toggle_terminal("botright 15new") end, { desc = "Terminal hsplit" })
-map("n", "<leader>t,", function() toggle_terminal("botright vnew") end, { desc = "Terminal vsplit" })
+map("n", "<leader>tt", function()
+	toggle_terminal("enew")
+end, { desc = "Terminal fullscreen" })
+map("n", "<leader>t.", function()
+	toggle_terminal("botright 15new")
+end, { desc = "Terminal hsplit" })
+map("n", "<leader>t,", function()
+	toggle_terminal("botright vnew")
+end, { desc = "Terminal vsplit" })
