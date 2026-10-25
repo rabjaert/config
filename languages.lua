@@ -16,11 +16,13 @@ return {
 		"rust_analyzer",
 		"tsc",
 		"lua_ls",
+		"pyright",
 	},
 
 	tools = {
 		"prettierd",
 		"stylua",
+		"ruff",
 	},
 
 	formatters = {
@@ -32,5 +34,6 @@ return {
 		javascriptreact = { "prettierd" },
 		json = { "prettierd" },
 		markdown = { "prettierd" },
+		python = { "ruff_format", "ruff_format_imports" },
 	},
 }
