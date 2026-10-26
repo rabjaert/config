@@ -1,4 +1,3 @@
--- Dired-ish file management: edit directories as buffers.
 return {
 	"stevearc/oil.nvim",
 	lazy = false, -- needed to take over `nvim .`
@@ -8,6 +7,7 @@ return {
 	},
 	opts = {
 		default_file_explorer = true,
+		watch_for_changes = true,
 		columns = { "permissions", "size", "mtime" }, -- dired -alh feel
 		view_options = { show_hidden = true },
 	},
