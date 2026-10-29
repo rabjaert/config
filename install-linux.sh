@@ -37,7 +37,7 @@ sudo apt remove npm
 sudo apt-get install -y \
   git curl tar gzip unzip build-essential \
   tmux ripgrep fzf fd-find \
-  nodejs 
+  nodejs inotify-tools
 
 # Ubuntu names the fd binary `fdfind`; fzf-lua looks for `fd`.
 if ! command -v fd >/dev/null && command -v fdfind >/dev/null; then

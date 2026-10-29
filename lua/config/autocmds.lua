@@ -1,4 +1,4 @@
-local aug = vim.api.nvim_create_augroup("tsoding", { clear = true })
+local aug = vim.api.nvim_create_augroup("config", { clear = true })
 
 -- Strip trailing whitespace on save
 vim.api.nvim_create_autocmd("BufWritePre", {
@@ -67,6 +67,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.o.autoread = true
+vim.o.updatetime = 250
 
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
 	callback = function()

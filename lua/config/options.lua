@@ -1,4 +1,3 @@
--- Mirrors Tsoding's .emacs: no tabs, relative numbers, quiet UI.
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 

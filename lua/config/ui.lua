@@ -108,6 +108,8 @@ local function set_static()
 	hl("StlRec", { fg = C.bar, bg = C.red, bold = true })
 	hl("StlRecOff", { fg = C.red, bg = C.bar, bold = true })
 	hl("CursorLine", { bg = "#1c1c1c" })
+	hl("Comment", { fg = "#95a99f", italic = true })
+	hl("LspInlayHint", { fg = "#6f8078", bg = "NONE", italic = true })
 end
 
 local function paint()
