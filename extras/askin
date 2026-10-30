@@ -1,0 +1,24 @@
+#!/bin/bash
+# tmux session for Askin: nvim, a shell, Claude, psql and the db tunnel.
+# psql and proxy get their command typed in but not run: press Enter
+# (proxy first). Running it again goes back to the session.
+# Run with: alias tmux-askin="~/.config/nvim/extras/askin" (see the README)
+
+if ! tmux has-session -t askin 2>/dev/null; then
+  tmux new-session -d -s askin -n nvim -c "$HOME/Askin"
+  tmux send-keys -t askin:nvim nvim Enter
+  tmux new-window -t askin -n terminal -c "$HOME/Askin"
+  tmux new-window -t askin -n claude -c "$HOME/Askin"
+  tmux send-keys -t askin:claude claude Enter
+  tmux new-window -t askin -n psql -c "$HOME/.config/askin/db"
+  tmux send-keys -t askin:psql ./dev-psql.sh
+  tmux new-window -t askin -n proxy -c "$HOME/.config/askin/db"
+  tmux send-keys -t askin:proxy ./dev-proxy.sh
+  tmux select-window -t askin:nvim
+fi
+
+if [ -n "$TMUX" ]; then
+  tmux switch-client -t askin
+else
+  tmux attach -t askin
+fi

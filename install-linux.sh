@@ -8,7 +8,10 @@
 #   - Neovim (latest stable release; apt's version is too old)
 #   - tree-sitter CLI (prebuilt binary; npm's version is not supported)
 #   - rustup + rustfmt, if Rust is not already installed
-# and from apt: tmux, git, ripgrep, fzf, fd, a C compiler, node/npm, unzip etc.
+# With sudo, from AWS: AWS CLI v2 (/usr/local) and the Session Manager plugin.
+# and from apt: tmux, git, ripgrep, fzf, fd, jq, a C compiler, node/npm, unzip etc.
+# pass, gnupg and docker-credential-pass, so Docker keeps its logins in pass.
+# psql 18 comes from PostgreSQL's own apt repository (with its signing key).
 #
 # It also copies this config to ~/.config/nvim and extras/tmux.conf to
 # ~/.config/tmux/tmux.conf (backing up any existing ones).
@@ -26,8 +29,8 @@ if ! command -v apt-get >/dev/null; then
 fi
 
 case "$(uname -m)" in
-  x86_64)  NVIM_ARCH="x86_64"; TS_ARCH="x64" ;;
-  aarch64|arm64) NVIM_ARCH="arm64"; TS_ARCH="arm64" ;;
+  x86_64)  NVIM_ARCH="x86_64"; TS_ARCH="x64"; AWS_ARCH="x86_64"; SSM_ARCH="ubuntu_64bit" ;;
+  aarch64|arm64) NVIM_ARCH="arm64"; TS_ARCH="arm64"; AWS_ARCH="aarch64"; SSM_ARCH="ubuntu_arm64" ;;
   *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 
@@ -36,13 +39,35 @@ sudo apt-get update
 sudo apt remove npm
 sudo apt-get install -y \
   git curl tar gzip unzip build-essential \
-  tmux ripgrep fzf fd-find \
-  nodejs inotify-tools
+  tmux ripgrep fzf fd-find jq \
+  nodejs inotify-tools \
+  pass gnupg golang-docker-credential-helpers
 
 # Ubuntu names the fd binary `fdfind`; fzf-lua looks for `fd`.
 if ! command -v fd >/dev/null && command -v fdfind >/dev/null; then
   ln -sf "$(command -v fdfind)" "$BIN/fd"
 fi
+
+echo "==> psql 18 (client only)"
+# Debian/Ubuntu ship an older psql. This adds PostgreSQL's apt repository and
+# its signing key; -y skips the "press Enter" prompt.
+sudo apt-get install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+sudo apt-get install -y postgresql-client-18
+
+echo "==> AWS CLI v2"
+# apt's awscli is v1. --update replaces an existing install.
+curl -fL -o /tmp/awscliv2.zip "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}.zip"
+rm -rf /tmp/aws
+unzip -q /tmp/awscliv2.zip -d /tmp
+sudo /tmp/aws/install --update
+rm -rf /tmp/aws /tmp/awscliv2.zip
+
+echo "==> Session Manager plugin (aws ssm start-session)"
+curl -fL -o /tmp/session-manager-plugin.deb \
+  "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/${SSM_ARCH}/session-manager-plugin.deb"
+sudo dpkg -i /tmp/session-manager-plugin.deb
+rm /tmp/session-manager-plugin.deb
 
 echo "==> Neovim (latest stable)"
 curl -fL -o /tmp/nvim.tar.gz \
@@ -98,6 +123,12 @@ echo "Done. Versions:"
 "$BIN/tree-sitter" --version
 node --version
 tmux -V
+psql --version
+aws --version
+echo "session-manager-plugin $(session-manager-plugin --version)"
 echo
 echo "Open a new shell (or run: source ~/.bashrc), then start nvim."
 echo "First launch installs plugins, parsers and language servers."
+echo
+echo "For Docker logins in pass, once per machine: gpg --full-generate-key,"
+echo "pass init <your gpg key id>, and set \"credsStore\": \"pass\" in ~/.docker/config.json."

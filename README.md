@@ -45,6 +45,19 @@ and `extras/tmux.conf` to `~/.config/tmux/tmux.conf`:
 | `node`, `npm`     | apt                         | ts_ls and prettierd (via Mason)        |
 | `unzip`, `curl`   | apt                         | Mason downloads                        |
 | `rustfmt`         | rustup                      | formatting Rust on save                |
+| `jq`              | apt                         | reading JSON in shell scripts          |
+| `pass`, `gnupg`   | apt                         | encrypted password store               |
+| `docker-credential-pass` | apt (`golang-docker-credential-helpers`) | Docker logins stored in `pass` |
+| `psql` 18         | PostgreSQL's apt repository | database client (no server)            |
+| AWS CLI v2        | AWS installer (`/usr/local`) | AWS from the shell (apt's is v1)      |
+| Session Manager plugin | AWS `.deb`             | `aws ssm start-session`                |
+
+## Docker logins in pass
+
+Once per machine: `gpg --full-generate-key`, `pass init <your gpg key id>`,
+and set `"credsStore": "pass"` in `~/.docker/config.json`. `docker login` then
+stores tokens encrypted in `~/.password-store` instead of in plain text in
+that file.
 
 ## Clipboard in the VM
 
@@ -70,6 +83,22 @@ Start with `tmux`, or `tmux new -s work` for a named session. Prefix is
 
 The config sets true colour, a short escape time (so Esc and `Alt` keys work
 in Neovim) and forwards OSC 52, so copying inside tmux still reaches the Mac.
+
+### Work sessions
+
+One script per company in `extras/` opens a tmux session with that project's
+windows (editor, shell, Claude, ...). `extras/askin` is the one for Askin; for
+another company, copy it (e.g. `extras/acme`) and change the folders and
+windows.
+
+Add an alias per script to `~/.bashrc` (or `~/.zshrc`):
+
+```sh
+alias tmux-askin="~/.config/nvim/extras/askin"
+```
+
+Then `source ~/.bashrc` and run `tmux-askin`. Running it again goes back to
+the same session; `tmux kill-session -t askin` starts over.
 
 **Ghostty users:** Ghostty sets `TERM=xterm-ghostty`, which the VM doesn't
 know about by default. If you see "unknown terminal" errors, copy its terminfo
