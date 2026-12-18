@@ -49,6 +49,9 @@ and `extras/tmux.conf` to `~/.config/tmux/tmux.conf`:
 | `pass`, `gnupg`   | apt                         | encrypted password store               |
 | `docker-credential-pass` | apt (`golang-docker-credential-helpers`) | Docker logins stored in `pass` |
 | `psql` 18         | PostgreSQL's apt repository | database client (no server)            |
+| `terraform`       | HashiCorp release           | Terraform, and formatting it on save   |
+| `gcloud`          | Google's tarball            | Google Cloud from the shell            |
+| `cloud-sql-proxy` | Google's release binary     | tunnel to Cloud SQL databases          |
 | AWS CLI v2        | AWS installer (`/usr/local`) | AWS from the shell (apt's is v1)      |
 | Session Manager plugin | AWS `.deb`             | `aws ssm start-session`                |
 
@@ -68,7 +71,9 @@ clipboard. To paste from macOS into Neovim, use Cmd-V in the terminal.
 ## tmux
 
 Start with `tmux`, or `tmux new -s work` for a named session. Prefix is
-`Ctrl-a`.
+`Ctrl-a`, which pops up a menu of the keys below; `Space` in the menu waits for
+any other tmux key.
+In Neovim, `<space>T` lists the same keys and runs them.
 
 | Keys                | Action                              |
 | ------------------- | ----------------------------------- |
@@ -138,6 +143,7 @@ Edit `languages.lua` and restart:
 - `lsp`: server name, e.g. `"pyright"`
 - `tools`: formatter from Mason, e.g. `"ruff"`
 - `formatters`: which formatter runs on save, e.g. `python = { "ruff_format" }`
+- `no_format_on_save`: filetypes to leave alone on save
 
 ## Keymaps (leader is Space)
 
@@ -198,6 +204,7 @@ Edit `languages.lua` and restart:
 | `<space>Tab`             | Alternate buffer                             |
 | `<space>q`               | Close buffer                                 |
 | `<space>ee` / `e.` / `e,`| Oil here / in hsplit / in vsplit             |
+| `<space>.`               | Set working directory to current folder      |
 | `<space>tt` / `t.` / `t,`| Toggle terminal: fullscreen / bottom / right |
 | `Esc` (in terminal)      | Back to normal mode                          |
 | `Ctrl-q` (in terminal)   | Close terminal window                        |

@@ -103,6 +103,22 @@ map("n", "<leader>ee", "<cmd>Oil<cr>", { desc = "Explorer" })
 map("n", "<leader>e.", "<cmd>split | Oil<cr>", { desc = "Explorer in hsplit" })
 map("n", "<leader>e,", "<cmd>vsplit | Oil<cr>", { desc = "Explorer in vsplit" })
 
+-- Set the working directory to the current file's folder (or the Oil folder)
+map("n", "<leader>.", function()
+	local dir
+	if vim.bo.filetype == "oil" then
+		dir = require("oil").get_current_dir()
+	elseif vim.bo.buftype == "" then
+		dir = vim.fn.expand("%:p:h")
+	end
+	if not dir or vim.fn.isdirectory(dir) == 0 then
+		vim.notify("No folder for this buffer", vim.log.levels.WARN)
+		return
+	end
+	vim.fn.chdir(dir)
+	vim.notify("cwd: " .. vim.fn.getcwd())
+end, { desc = "Set cwd to current folder" })
+
 -- Terminal: one persistent shell, toggled in different layouts.
 -- Inside it: Esc for normal mode, Ctrl-q to close.
 local term_buf, term_win = nil, nil
@@ -139,3 +155,32 @@ end, { desc = "Terminal hsplit" })
 map("n", "<leader>t,", function()
 	toggle_terminal("botright vnew")
 end, { desc = "Terminal vsplit" })
+
+-- tmux: <space>T shows the same keys as the Ctrl-a menu (extras/tmux.conf) and
+-- runs them, so `<space>Tc` does the same as `Ctrl-a c`.
+if vim.env.TMUX then
+	local here = { "-c", "#{pane_current_path}" }
+	local tmux_keys = {
+		{ "h", "Pane left", { "select-pane", "-L" } },
+		{ "j", "Pane down", { "select-pane", "-D" } },
+		{ "k", "Pane up", { "select-pane", "-U" } },
+		{ "l", "Pane right", { "select-pane", "-R" } },
+		{ "|", "Split side by side", { "split-window", "-h", unpack(here) } },
+		{ "-", "Split top and bottom", { "split-window", "-v", unpack(here) } },
+		{ "z", "Zoom pane", { "resize-pane", "-Z" } },
+		{ "c", "New window", { "new-window", unpack(here) } },
+		{ "n", "Next window", { "next-window" } },
+		{ "p", "Previous window", { "previous-window" } },
+		{ "s", "Switch session", { "choose-tree", "-Zs" } },
+		{ "d", "Detach", { "detach-client" } },
+	}
+	for i = 1, 5 do
+		table.insert(tmux_keys, { tostring(i), "Window " .. i, { "select-window", "-t", ":" .. i } })
+	end
+	for _, key in ipairs(tmux_keys) do
+		local lhs = "<leader>T" .. key[1]:gsub("|", "<Bar>")
+		map("n", lhs, function()
+			vim.system({ "tmux", unpack(key[3]) })
+		end, { desc = key[2] })
+	end
+end

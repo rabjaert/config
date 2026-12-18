@@ -4,5 +4,8 @@ return {
   event = "VeryLazy",
   opts = {
     delay = 500,
+    spec = {
+      { "<leader>T", group = "tmux (Ctrl-a)" },
+    },
   },
 }

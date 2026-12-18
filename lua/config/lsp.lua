@@ -11,6 +11,25 @@ vim.lsp.config("*", {
 	}),
 })
 
+-- rust-analyzer watches files itself when the client doesn't. Neovim's watcher
+-- (inotifywait) also covers target/, and shows an error for every temporary
+-- folder cargo deletes while building.
+vim.lsp.config("rust_analyzer", {
+	capabilities = {
+		workspace = {
+			didChangeWatchedFiles = { dynamicRegistration = false },
+		},
+	},
+})
+
+-- Neovim calls HTML files with {% %} tags "htmldjango"; the server only knows "html".
+vim.lsp.config("html", {
+	filetypes = { "html", "htmldjango" },
+	get_language_id = function()
+		return "html"
+	end,
+})
+
 vim.diagnostic.config({
 	virtual_text = true, -- inline messages, since the sign column is off
 	signs = false,

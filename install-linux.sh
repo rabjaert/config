@@ -8,6 +8,7 @@
 #   - Neovim (latest stable release; apt's version is too old)
 #   - tree-sitter CLI (prebuilt binary; npm's version is not supported)
 #   - rustup + rustfmt, if Rust is not already installed
+#   - Terraform, gcloud and cloud-sql-proxy
 # With sudo, from AWS: AWS CLI v2 (/usr/local) and the Session Manager plugin.
 # and from apt: tmux, git, ripgrep, fzf, fd, jq, a C compiler, node/npm, unzip etc.
 # pass, gnupg and docker-credential-pass, so Docker keeps its logins in pass.
@@ -29,8 +30,8 @@ if ! command -v apt-get >/dev/null; then
 fi
 
 case "$(uname -m)" in
-  x86_64)  NVIM_ARCH="x86_64"; TS_ARCH="x64"; AWS_ARCH="x86_64"; SSM_ARCH="ubuntu_64bit" ;;
-  aarch64|arm64) NVIM_ARCH="arm64"; TS_ARCH="arm64"; AWS_ARCH="aarch64"; SSM_ARCH="ubuntu_arm64" ;;
+  x86_64)  NVIM_ARCH="x86_64"; TS_ARCH="x64"; AWS_ARCH="x86_64"; SSM_ARCH="ubuntu_64bit"; GO_ARCH="amd64"; GCLOUD_ARCH="x86_64" ;;
+  aarch64|arm64) NVIM_ARCH="arm64"; TS_ARCH="arm64"; AWS_ARCH="aarch64"; SSM_ARCH="ubuntu_arm64"; GO_ARCH="arm64"; GCLOUD_ARCH="arm" ;;
   *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 
@@ -85,6 +86,35 @@ gunzip -f /tmp/tree-sitter.gz
 install -m 755 /tmp/tree-sitter "$BIN/tree-sitter"
 rm -f /tmp/tree-sitter
 
+echo "==> Terraform"
+TF_VERSION="$(curl -fsS https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r .current_version)"
+TF_ZIP="terraform_${TF_VERSION}_linux_${GO_ARCH}.zip"
+TF_TMP="$(mktemp -d)"
+curl -fL -o "$TF_TMP/$TF_ZIP" "https://releases.hashicorp.com/terraform/${TF_VERSION}/${TF_ZIP}"
+curl -fsS "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_SHA256SUMS" \
+  | grep " ${TF_ZIP}\$" | (cd "$TF_TMP" && sha256sum -c -)
+unzip -oq "$TF_TMP/$TF_ZIP" terraform -d "$TF_TMP"
+install -m 755 "$TF_TMP/terraform" "$BIN/terraform"
+rm -rf "$TF_TMP"
+
+echo "==> gcloud"
+# Update an existing install with: gcloud components update
+if [ ! -x "$OPT/google-cloud-sdk/bin/gcloud" ]; then
+  curl -fL "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-linux-${GCLOUD_ARCH}.tar.gz" \
+    | tar -xz -C "$OPT"
+fi
+for tool in gcloud gsutil bq; do
+  ln -sf "$OPT/google-cloud-sdk/bin/$tool" "$BIN/$tool"
+done
+
+echo "==> cloud-sql-proxy"
+CSP_VERSION="$(curl -fsS https://api.github.com/repos/GoogleCloudPlatform/cloud-sql-proxy/releases/latest | jq -r .tag_name)"
+CSP_TMP="$(mktemp)"
+curl -fL -o "$CSP_TMP" \
+  "https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/${CSP_VERSION}/cloud-sql-proxy.linux.${GO_ARCH}"
+install -m 755 "$CSP_TMP" "$BIN/cloud-sql-proxy"
+rm -f "$CSP_TMP"
+
 echo "==> Rust (rustfmt)"
 if command -v rustup >/dev/null; then
   rustup component add rustfmt
@@ -126,9 +156,14 @@ tmux -V
 psql --version
 aws --version
 echo "session-manager-plugin $(session-manager-plugin --version)"
+"$BIN/terraform" version | head -1
+"$BIN/gcloud" --version | head -1
+"$BIN/cloud-sql-proxy" --version
 echo
 echo "Open a new shell (or run: source ~/.bashrc), then start nvim."
 echo "First launch installs plugins, parsers and language servers."
+echo
+echo "For Google Cloud: gcloud auth login && gcloud auth application-default login"
 echo
 echo "For Docker logins in pass, once per machine: gpg --full-generate-key,"
 echo "pass init <your gpg key id>, and set \"credsStore\": \"pass\" in ~/.docker/config.json."

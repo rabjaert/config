@@ -39,17 +39,30 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Auto project root: when you open a file, cd to its project root (the nearest
--- folder with one of these markers). Keeps compile mode's relative error paths,
--- fzf-lua searches and LSP all pointing at the same project.
-local root_markers = { "Cargo.toml", "package.json", "tsconfig.json", "go.mod", "Makefile", ".git" }
+-- Auto project root: when you open a file or browse a folder in Oil, cd to its
+-- git repo, or outside git to the nearest folder with a project file. Keeps
+-- compile mode's relative error paths (cargo prints them from the workspace
+-- root) and fzf-lua searches pointing at the whole project.
+local root_markers = { "Cargo.toml", "package.json", "tsconfig.json", "go.mod", "Makefile" }
+local last_buf
 vim.api.nvim_create_autocmd("BufEnter", {
 	group = aug,
 	callback = function(args)
-		if vim.bo[args.buf].buftype ~= "" then
+		local path
+		local name = vim.api.nvim_buf_get_name(args.buf)
+		-- Check for Oil first: it sets its buftype only after BufEnter
+		if vim.startswith(name, "oil://") then
+			path = require("oil").get_current_dir(args.buf)
+		elseif vim.bo[args.buf].buftype == "" then
+			path = name
+		end
+		-- Skip terminals, compilation etc. Coming back to the same buffer from one
+		-- of those also changes nothing, so a folder set with <space>. is kept.
+		if not path or path == "" or args.buf == last_buf then
 			return
-		end -- skip terminals, oil, compilation etc.
-		local root = vim.fs.root(args.buf, root_markers)
+		end
+		last_buf = args.buf
+		local root = vim.fs.root(path, ".git") or vim.fs.root(path, root_markers)
 		if root and root ~= vim.fn.getcwd() then
 			vim.fn.chdir(root)
 		end
