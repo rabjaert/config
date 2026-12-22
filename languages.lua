@@ -31,6 +31,7 @@ return {
 		"cssls",
 		"yamlls",
 		"bashls",
+		"postgres_lsp", -- needs postgres-language-server.jsonc in the project
 	},
 
 	tools = {
@@ -40,8 +41,9 @@ return {
 	},
 
 	-- Not formatted on save (<space>= still formats them). The HTML formatter
-	-- can break {% %} tags, and the CSS one rewrites whole files.
-	no_format_on_save = { "html", "htmldjango", "css" },
+	-- can break {% %} tags, and the CSS one rewrites whole files. SQL migrations
+	-- must not change after they have run.
+	no_format_on_save = { "html", "htmldjango", "css", "sql" },
 
 	formatters = {
 		lua = { "stylua" },
