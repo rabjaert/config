@@ -49,8 +49,7 @@ map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { 
 -- Make the current file executable
 map("n", "<leader>X", "<cmd>!chmod +x %<cr>", { silent = true, desc = "chmod +x file" })
 
--- Q is Ex mode, which nobody wants
-map("n", "Q", "<nop>")
+-- Q is left alone: Neovim's default replays the last recorded macro (3Q = three times)
 
 ----------------------------------------------------------------------
 -- Your keymaps (merged from your old lua/keymaps.lua)
