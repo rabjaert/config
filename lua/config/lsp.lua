@@ -37,6 +37,9 @@ vim.diagnostic.config({
 	severity_sort = true,
 })
 
+-- Show inferred types and parameter names inline (<space>lh toggles)
+vim.lsp.inlay_hint.enable(true)
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
 	callback = function(args)
