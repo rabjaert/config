@@ -3,7 +3,7 @@ return {
   "folke/which-key.nvim",
   event = "VeryLazy",
   opts = {
-    delay = 500,
+    delay = 200,
     spec = {
       { "<leader>T", group = "tmux (Ctrl-a)" },
     },

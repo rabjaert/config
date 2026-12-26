@@ -112,18 +112,31 @@ local function set_static()
 	hl("LspInlayHint", { fg = "#6f8078", bg = "NONE", italic = true })
 end
 
-local function paint()
+-- Redefining a highlight group makes Neovim redraw the whole screen, so only
+-- do it when the mode's colour really changes (not on every n -> operator ->
+-- n round trip that yy, dd, cw and friends make).
+local painted
+local function paint(force)
+	local m = mode()
+	local clo = (m == "i") and "both" or "number"
+	if vim.wo.cursorlineopt ~= clo then
+		vim.wo.cursorlineopt = clo
+	end
+	local key = (modes[m] and m or "n") .. (visual_bg[m] or "")
+	if key == painted and not force then
+		return
+	end
+	painted = key
 	local c = mcolor()
 	hl("StlMode", { fg = C.bar, bg = c, bold = true })
 	hl("StlModeSep", { fg = c, bg = C.seg })
 	hl("CursorLineNr", { fg = c, bold = true })
 	hl("WinSeparator", { fg = c })
 	hl("FloatBorder", { fg = c })
-	local vb = visual_bg[mode()]
+	local vb = visual_bg[m]
 	if vb then
 		hl("Visual", { bg = vb })
 	end
-	vim.wo.cursorlineopt = (mode() == "i") and "both" or "number"
 	vim.cmd.redrawstatus()
 end
 
@@ -166,10 +179,15 @@ local spin = { i = 1, timer = nil, jobs = {} }
 ---------------------------------------------------------------------------
 -- Statusline segments
 ---------------------------------------------------------------------------
+-- The statusline is rebuilt on every redraw, so the path lookups are cached
+-- per buffer and dropped when the file is renamed or the cwd changes.
+local path_cache, cwd_tail = {}, nil
+
 local function seg_git()
 	local g = vim.b.git
 	if not g then
-		return "%#StlSeg# " .. I.lambda .. " " .. esc(vim.fn.fnamemodify(vim.fn.getcwd(), ":t")) .. " "
+		cwd_tail = cwd_tail or esc(vim.fn.fnamemodify(vim.fn.getcwd(), ":t"))
+		return "%#StlSeg# " .. I.lambda .. " " .. cwd_tail .. " "
 	end
 	local s = "%#StlBranch# " .. I.branch .. " " .. esc(g.branch)
 	if g.ahead > 0 then
@@ -197,10 +215,16 @@ local function seg_file()
 	if name == "" then
 		return "%#StlDir#[scratch]"
 	end
-	local dir = vim.fn.fnamemodify(name, ":~:.:h")
-	local tail = vim.fn.fnamemodify(name, ":t")
-	local d = (dir == ".") and "" or (esc(dir) .. "/")
-	local s = "%#StlDir#" .. d .. "%#StlFile#" .. esc(tail)
+	local buf = api.nvim_get_current_buf()
+	local cached = path_cache[buf]
+	if not cached or cached.name ~= name then
+		local dir = vim.fn.fnamemodify(name, ":~:.:h")
+		local tail = vim.fn.fnamemodify(name, ":t")
+		local d = (dir == ".") and "" or (esc(dir) .. "/")
+		cached = { name = name, str = "%#StlDir#" .. d .. "%#StlFile#" .. esc(tail) }
+		path_cache[buf] = cached
+	end
+	local s = cached.str
 	if vim.bo.modified then
 		s = s .. " %#StlMod#●"
 	end
@@ -288,10 +312,27 @@ au("ColorScheme", {
 	group = aug,
 	callback = function()
 		set_static()
+		paint(true)
+	end,
+})
+au({ "ModeChanged", "VimEnter", "WinEnter" }, {
+	group = aug,
+	callback = function()
 		paint()
 	end,
 })
-au({ "ModeChanged", "VimEnter", "WinEnter" }, { group = aug, callback = paint })
+au("DirChanged", {
+	group = aug,
+	callback = function()
+		path_cache, cwd_tail = {}, nil
+	end,
+})
+au({ "BufFilePost", "BufWipeout" }, {
+	group = aug,
+	callback = function(a)
+		path_cache[a.buf] = nil
+	end,
+})
 
 au({ "BufEnter", "BufWritePost", "FocusGained", "TermLeave", "ShellCmdPost" }, {
 	group = aug,
@@ -356,4 +397,4 @@ loop(1000, function()
 end) -- keep the clock fresh
 
 set_static()
-paint()
+paint(true)

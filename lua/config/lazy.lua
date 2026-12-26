@@ -12,4 +12,10 @@ require("lazy").setup({
   spec = { { import = "plugins" } },
   install = { colorscheme = { "fleury", "gruvbox" } },
   change_detection = { notify = false },
+  performance = {
+    rtp = {
+      -- Built-in plugins that are never used here (Oil replaces netrw)
+      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+    },
+  },
 })

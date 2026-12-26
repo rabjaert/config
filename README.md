@@ -173,6 +173,7 @@ Edit `languages.lua` and restart:
 | `<space>1`..`5`   | Harpoon: jump to file 1..5     |
 | `<space>c`        | Compile (prompts for command)  |
 | `<space>r`        | Recompile                      |
+| `<space>k`        | Close the compile window       |
 | `]e` / `[e`       | Next / previous compile error  |
 
 ### Code (LSP)

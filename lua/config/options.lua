@@ -41,6 +41,7 @@ o.guifont = "Iosevka:h20" -- for GUI-er som Neovide
 
 -- Input
 o.mouse = "" -- kun tastatur
+o.ttimeoutlen = 10 -- Esc registreres med en gang (standard er 50 ms)
 o.virtualedit = "block" -- <C-v> kan gå forbi slutten av korte linjer
 
 -- Filer

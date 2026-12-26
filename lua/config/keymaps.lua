@@ -97,6 +97,17 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+-- Close the compile output window from anywhere (inside it, q does the same)
+map("n", "<leader>k", function()
+	local buf = vim.g.compilation_buffer
+	if not buf then
+		return
+	end
+	for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+		pcall(vim.api.nvim_win_close, win, true) -- fails harmlessly on the last window
+	end
+end, { desc = "Close compile window" })
+
 -- Explorer (oil). `-` also opens oil in the current window.
 map("n", "<leader>ee", "<cmd>Oil<cr>", { desc = "Explorer" })
 map("n", "<leader>e.", "<cmd>split | Oil<cr>", { desc = "Explorer in hsplit" })

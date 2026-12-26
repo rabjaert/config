@@ -1,25 +1,20 @@
+-- Animated cursor trail: no particles, the default 17 ms frames, and a short
+-- quick trail.
+--
+-- If you turn particles back on, raise max_kept_windows (default 50) above the
+-- most windows one animation needs. Windows beyond it are closed and recreated
+-- on every frame, and Neovim never frees the highlight namespace of a closed
+-- one, so redraws get slower the longer the editor stays open.
 return {
 	"sphamba/smear-cursor.nvim",
+	event = "VeryLazy",
 	opts = {
-		cursor_color = "#fabd2f",
-		time_interval = 7,
-		stiffness = 0.5, -- slower head, more visible movement
-		trailing_stiffness = 0.25, -- long trail
-		trailing_exponent = 3,
-		damping = 0.8, -- a tiny bit of springiness
-		distance_stop_animating = 0.2,
-		never_draw_over_target = true,
-		hide_target_hack = true,
-		smear_insert_mode = false,
+		smear_insert_mode = false, -- no animation while typing
 
-		particles_enabled = true,
-		particles_per_second = 200,
-		particles_per_length = 15,
-		particle_max_lifetime = 400,
-		particle_max_initial_velocity = 12,
-		particle_spread = 0.6,
-		particle_damping = 0.2,
-		particle_gravity = -20, -- sparks drift slightly upward
-		min_distance_emit_particles = 2,
+		-- Shorter, quicker trail (the plugin's "faster smear" recipe)
+		stiffness = 0.8,
+		trailing_stiffness = 0.6,
+		damping = 0.95,
+		distance_stop_animating = 0.5,
 	},
 }
