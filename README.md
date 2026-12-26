@@ -190,6 +190,18 @@ Edit `languages.lua` and restart:
 
 ## Keymaps (leader is Space)
 
+### Moving and editing faster
+
+| Keys          | Action                                                    |
+| ------------- | --------------------------------------------------------- |
+| `s` + 2 chars | Jump to that text on screen, then press the label (flash) |
+| `daf` / `vif` | Delete a whole function / select its body (mini.ai)       |
+| `cia` / `daa` | Change an argument / delete it with its comma             |
+| `vac` / `ciu` | Select a class or impl / change a call's arguments        |
+| `]h` / `[h`   | Next / previous changed lines (gitsigns)                  |
+
+Brackets and quotes close themselves as you type (mini.pairs).
+
 ### Finding things (fzf-lua)
 
 | Keys             | Action                    |

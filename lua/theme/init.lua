@@ -431,6 +431,12 @@ local function groups(p, glass)
 		-- mini.indentscope: the indent line of the block the cursor is in
 		MiniIndentscopeSymbol = { fg = p.comment },
 
+		-- flash: the jump labels, and the rest of the screen dimmed
+		FlashLabel = { fg = "#ffffff", bg = p.red, bold = true },
+		FlashMatch = { fg = p.accent, underline = true },
+		FlashCurrent = { fg = p.accent, bold = true, underline = true },
+		FlashBackdrop = { fg = p.mute },
+
 		-- gitsigns ----------------------------------------------------------
 		GitSignsAdd = { fg = p.green },
 		GitSignsChange = { fg = p.yellow },
