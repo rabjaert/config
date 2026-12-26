@@ -6,9 +6,16 @@ return {
   event = { "InsertEnter", "CmdlineEnter" },
   opts = {
     keymap = { preset = "default" },
-    appearance = { nerd_font_variant = "mono" },
+    appearance = { nerd_font_variant = "mono", kind_icons = { Text = "\u{ea93}" } },
     completion = {
       documentation = { auto_show = true, auto_show_delay_ms = 150 },
+      menu = {
+        border = "none",
+        draw = {
+          -- the name, then its kind as icon and word (Function, Field, ...)
+          columns = { { "label", "label_description", gap = 1 }, { "kind_icon", "kind", gap = 1 } },
+        },
+      },
     },
     signature = { enabled = true },
     sources = {

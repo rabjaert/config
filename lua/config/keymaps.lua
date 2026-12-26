@@ -108,6 +108,19 @@ map("n", "<leader>k", function()
 	end
 end, { desc = "Close compile window" })
 
+-- Look: cycle the hand-built themes, toggle a see-through background
+map("n", "<leader>n", function()
+	require("theme").cycle()
+end, { desc = "Next theme" })
+map("n", "<leader>z", function()
+	require("theme").toggle_glass()
+end, { desc = "See-through background" })
+
+-- Jump to a recent project (git repos of the files you opened last)
+map("n", "<leader>j", function()
+	require("config.dashboard").projects()
+end, { desc = "Jump to project" })
+
 -- Explorer (oil). `-` also opens oil in the current window.
 map("n", "<leader>ee", "<cmd>Oil<cr>", { desc = "Explorer" })
 map("n", "<leader>e.", "<cmd>split | Oil<cr>", { desc = "Explorer in hsplit" })

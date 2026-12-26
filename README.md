@@ -117,23 +117,66 @@ infocmp -x xterm-ghostty | limactl shell default tic -x -
 
 ## Running directly on macOS instead
 
+Clone the repo to `~/.config/nvim`, then:
+
 ```sh
 xcode-select --install
-brew install neovim tmux git ripgrep fzf fd tree-sitter-cli node
+bash ~/.config/nvim/install-mac.sh
 rustup component add rustfmt
-cp -r nvim ~/.config/nvim
-mkdir -p ~/.config/tmux && cp nvim/extras/tmux.conf ~/.config/tmux/tmux.conf
 ```
+
+`install-mac.sh` installs what is missing with Homebrew (Neovim, tmux, git,
+ripgrep, fzf, fd, node, the tree-sitter CLI, Ghostty and the Iosevka font),
+links `extras/tmux.conf` and `extras/ghostty.conf` into place, and adds the
+prompt colours in `extras/fleury.zsh` to `~/.zshrc`. After a `git pull`,
+the linked files are already up to date; run the script again only when it
+has changed.
 
 Check health with `:checkhealth`, `:Lazy`, `:Mason`, `:ConformInfo`.
 
 ## Theme
 
-Set `vim.g.theme` in `lua/config/options.lua`:
+Four hand-built themes, no theme plugin. `<space>n` switches to the next
+one:
 
-- `"gruvbox"` (default): hard contrast, pure black background, yellow
-  keywords. Tweak colours in `lua/plugins/gruvbox.lua`.
-- `"fleury"`: your Fleury theme.
+- `ember` (default): deep navy, orange keywords, sky-blue functions.
+- `lagoon`: dark teal; the colours of craftzdog's solarized-osaka.
+- `cracked`: near-black with yellow keywords.
+- `fleury`: the colours of fleury.nvim; bronze text, golden keywords, orange strings.
+
+`<space>z` turns the see-through background on or off (on by default), so
+the terminal's own background, blur or background image shows through.
+
+The theme also gives the terminal its background colour while Neovim runs
+(and hands it back on exit), so the see-through editor and the window
+padding are tinted by the theme, with the terminal's own opacity and blur.
+`vim.g.theme_terminal_bg = false` in `lua/config/options.lua` turns that off.
+
+Both choices are saved in `theme.json` in this folder. The file is in git:
+commit it and every machine that pulls the config gets the same look.
+
+Colours live in
+`lua/theme/palettes.lua`; every palette has the same slots, so adding a
+theme is one more table plus a two-line file in `colors/`.
+
+The bottom bar shows mode, git branch and repo status (`↑↓` ahead/behind,
+`●` staged, `✚` changed, `?` untracked, `✖` conflicts, `≡` stashes, then
+`+/-` lines added and removed in the whole repo since the last commit), the
+file with its icon (teal while unsaved), the function the cursor is in
+and diagnostics, then on the right
+the build result, language servers, the file's added/changed/removed lines,
+position and clock. CPU, memory and battery are in the tmux bar (from
+`extras/sysinfo.sh`); `vim.g.stl_sysinfo = true` in `lua/config/options.lua`
+shows them in Neovim too. The top bar lists open files with icon and error count;
+`vim.o.showtabline = 0` in `lua/config/ui.lua` turns it off. File icons are
+in `lua/config/icons.lua`.
+
+The indent line of the block the cursor is in is lit up
+(mini.indentscope). Thin bars beside the line numbers mark added, changed and removed lines
+(gitsigns); `]h` and `[h` jump between them. `lagoon` lights up the whole cursor line; a palette chooses
+that with `cursorline = true`.
+
+Starting `nvim` without a file opens the home screen (`:Home` reopens it).
 
 ## Adding a language
 
@@ -174,6 +217,9 @@ Edit `languages.lua` and restart:
 | `<space>c`        | Compile (prompts for command)  |
 | `<space>r`        | Recompile                      |
 | `<space>k`        | Close the compile window       |
+| `<space>j`        | Jump to a recent project       |
+| `<space>n`        | Next theme                     |
+| `<space>z`        | See-through background         |
 | `]e` / `[e`       | Next / previous compile error  |
 
 ### Code (LSP)

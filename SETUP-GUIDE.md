@@ -29,51 +29,20 @@ brew install --cask ghostty
 Ghostty gives you 24-bit colour (so the theme looks right) and OSC 52, which
 lets copies made inside the VM land in your Mac clipboard.
 
-### 1.2 Configure Ghostty
+### 1.2 Configure Ghostty and install the font
 
-Create `~/.config/ghostty/config`:
+With the repo cloned to `~/.config/nvim` on the Mac, one script does it:
 
+```sh
+bash ~/.config/nvim/install-mac.sh
 ```
-# --- Font ---
-font-family = Iosevka
-font-size = 16
-# slightly bolder, crisper on Retina
-font-thicken = true
-# a bit more line spacing, Iosevka is tall and narrow
-adjust-cell-height = 10%
 
-# --- Colours (matches the Neovim gruvbox theme) ---
-theme = Gruvbox Dark Hard
-# pure black, same as Neovim
-background = 000000
-background-opacity = 0.92
-# frosted glass behind the window
-background-blur = 20
-
-# --- Window ---
-# no title bar, just the terminal
-macos-titlebar-style = tabs
-window-padding-x = 14
-window-padding-y = 10
-window-padding-balance = true
-# reopens windows and tabs after restart
-window-save-state = always
-unfocused-split-opacity = 0.85
-
-# --- Cursor ---
-cursor-style = block
-cursor-style-blink = false
-
-# --- Behaviour ---
-# Alt keys in Neovim
-macos-option-as-alt = true
-mouse-hide-while-typing = true
-copy-on-select = clipboard
-confirm-close-surface = false
-
-# --- Drop-down terminal from anywhere with Cmd+` ---
-keybind = global:cmd+grave_accent=toggle_quick_terminal
-```
+It installs the Iosevka font (and Ghostty and the command-line tools, if
+missing), links `extras/ghostty.conf` and `extras/tmux.conf` into place,
+and adds the prompt colours in `extras/fleury.zsh` to `~/.zshrc`. The
+Ghostty config has the font, the fleury colours, a slightly see-through
+window and the drop-down terminal on Cmd+`. Edit it in the repo; Ghostty
+reloads it with Cmd+Shift+,.
 
 ### 1.3 Teach the VM about Ghostty (once)
 
@@ -165,7 +134,7 @@ Restart Neovim once everything is done.
 | Install on the Mac | Install in Lima                                   |
 | ------------------ | ------------------------------------------------- |
 | Ghostty            | everything else, via `install-linux.sh`:          |
-| (optional) a font  | Neovim, tmux, tree-sitter CLI, git, ripgrep, fzf, |
+| the Iosevka font   | Neovim, tmux, tree-sitter CLI, git, ripgrep, fzf, |
 | terminfo step 1.3  | fd, C compiler, node, rustfmt, + the config files |
 
 Language servers, formatters, parsers and plugins are never installed by
@@ -188,8 +157,8 @@ hand: they come from `languages.lua` on first launch.
 
 ## Changing things later
 
-- **Theme**: `vim.g.theme` in `lua/config/options.lua`, `"gruvbox"` or
-  `"fleury"`.
+- **Theme**: `<space>n` cycles `ember`, `lagoon`, `cracked` and `fleury`;
+  colours are in `lua/theme/palettes.lua`.
 - **Languages**: `languages.lua`.
 - **Keymaps**: `README.md` lists them all; press `<space>` and wait to see
   them in Neovim.

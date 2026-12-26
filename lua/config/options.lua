@@ -1,17 +1,15 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- Colour theme: "fleury" or "gruvbox" (black + yellow)
-vim.g.theme = "fleury"
-
 local o = vim.opt
 
 -- Linjenummer
 o.number = true
 o.relativenumber = true
 o.cursorline = true
-o.cursorlineopt = "number" -- uthev bare linjenummeret
-o.signcolumn = "no"
+o.cursorlineopt = "number" -- uthev bare linjenummeret (temaet kan velge hele linjen)
+o.signcolumn = "yes" -- git-merker fra gitsigns
+o.statuscolumn = "%l %s" -- linjenummer først, så git-merket
 
 -- Innrykk: 2 mellomrom
 o.expandtab = true

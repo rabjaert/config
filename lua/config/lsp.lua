@@ -31,7 +31,13 @@ vim.lsp.config("html", {
 })
 
 vim.diagnostic.config({
-	virtual_text = true, -- inline messages, since the sign column is off
+	virtual_text = {
+		spacing = 2,
+		-- one dot for the line, however many problems it has
+		prefix = function(_, i)
+			return i == 1 and "●" or ""
+		end,
+	},
 	signs = false,
 	underline = true,
 	severity_sort = true,

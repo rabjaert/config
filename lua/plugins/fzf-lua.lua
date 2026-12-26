@@ -15,6 +15,10 @@ return {
     { "<leader><leader>", "<cmd>FzfLua resume<cr>", desc = "Resume last search" },
   },
   opts = {
+    fzf_colors = true, -- fzf itself follows the colorscheme
     winopts = { height = 0.85, width = 0.85, preview = { layout = "vertical" } },
+    prompt = "\u{f054} ",
+    files = { prompt = "\u{f15b}  " },
+    grep = { prompt = "\u{f002}  " },
   },
 }
