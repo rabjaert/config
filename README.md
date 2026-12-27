@@ -175,7 +175,7 @@ The indent line of the block the cursor is in is lit up
 (mini.indentscope). Thin bars beside the line numbers mark added, changed and removed lines
 (gitsigns); `]h` and `[h` jump between them.
 
-Starting `nvim` without a file opens the home screen (`:Home` reopens it).
+Starting `nvim` without a file opens the home screen (`<space>n` reopens it).
 
 ## Adding a language
 
@@ -229,6 +229,7 @@ Brackets and quotes close themselves as you type (mini.pairs).
 | `<space>r`        | Recompile                      |
 | `<space>k`        | Close the compile window       |
 | `<space>j`        | Jump to a recent project       |
+| `<space>n`        | Home screen                    |
 | `]e` / `[e`       | Next / previous compile error  |
 
 ### Code (LSP)

@@ -1,5 +1,5 @@
 -- Home screen, shown when Neovim starts without a file (`nvim`, not `nvim .`).
--- Open it again with :Home. No plugin: a scratch buffer with keymaps.
+-- Open it again with <space>n or :Home. No plugin: a scratch buffer with keymaps.
 local api = vim.api
 local theme = require("theme")
 local M = {}

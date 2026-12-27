@@ -108,6 +108,8 @@ map("n", "<leader>k", function()
 	end
 end, { desc = "Close compile window" })
 
+map("n", "<leader>n", "<cmd>Home<cr>", { desc = "Home screen" })
+
 -- Jump to a recent project (git repos of the files you opened last)
 map("n", "<leader>j", function()
 	require("config.dashboard").projects()
