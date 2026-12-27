@@ -13,24 +13,22 @@ The **Mac** only provides the terminal window:
 - A terminal with 24-bit colour and OSC 52 clipboard support:
   **Ghostty** (works out of the box) or **iTerm2** (enable *Settings >
   General > Selection > Applications in terminal may access clipboard*).
-- Font: `brew install --cask font-iosevka`, then select it in the terminal.
+- Font: `brew install --cask font-cascadia-mono`, then select it in the terminal.
 - Option as Meta, so the `Alt` bindings work:
   Ghostty: `macos-option-as-alt = true` in its config.
   iTerm2: *Profiles > Keys > Left Option key: Esc+*.
 
 ## Install in the Lima VM (Debian/Ubuntu)
 
-Copy this folder into the VM (Lima mounts your Mac home read-only by default,
-so copying from there works), then from inside the VM:
+Clone the repo to `~/.config/nvim` inside the VM, then:
 
 ```sh
-bash install-linux.sh
+bash ~/.config/nvim/install-linux.sh
 source ~/.bashrc
 nvim                     # first start installs plugins, parsers, servers
 ```
 
-The script installs into `~/.local`, copies the config to `~/.config/nvim`
-and `extras/tmux.conf` to `~/.config/tmux/tmux.conf`:
+The script installs into `~/.local` and links `extras/tmux.conf` into place:
 
 | Tool              | How                         | Needed by                              |
 | ----------------- | --------------------------- | -------------------------------------- |
@@ -126,38 +124,40 @@ rustup component add rustfmt
 ```
 
 `install-mac.sh` installs what is missing with Homebrew (Neovim, tmux, git,
-ripgrep, fzf, fd, node, the tree-sitter CLI, Ghostty and the Iosevka font),
+ripgrep, fzf, fd, node, the tree-sitter CLI, Ghostty and the Cascadia Mono font),
 links `extras/tmux.conf` and `extras/ghostty.conf` into place, and adds the
-prompt colours in `extras/fleury.zsh` to `~/.zshrc`. After a `git pull`,
+prompt colours in `extras/theme.zsh` to `~/.zshrc`. After a `git pull`,
 the linked files are already up to date; run the script again only when it
 has changed.
 
 Check health with `:checkhealth`, `:Lazy`, `:Mason`, `:ConformInfo`.
 
+## Updating a machine
+
+`git pull` in `~/.config/nvim` updates everything that lives in the repo:
+Neovim, Ghostty (colours, picture, glow), the prompt and tmux. New plugins
+install themselves the next time Neovim starts. Then press Cmd+Shift+, in
+Ghostty and open a new tab.
+
+The Mac and the VM each have their own clone, so pull in both.
+
+Run `install-mac.sh` or `install-linux.sh` again when it has changed; both are
+safe to run again. Programs and fonts are only installed by those scripts.
+
 ## Theme
 
-Four hand-built themes, no theme plugin. `<space>n` switches to the next
-one:
+Rosé Pine (`rose-pine/neovim`), set up in `lua/plugins/rose-pine.lua` with
+slightly lighter dim colours and italics only on comments and keywords. The
+editor is see-through, so the picture from `extras/ghostty.conf` shows.
 
-- `ember` (default): deep navy, orange keywords, sky-blue functions.
-- `lagoon`: dark teal; the colours of craftzdog's solarized-osaka.
-- `cracked`: near-black with yellow keywords.
-- `fleury`: the colours of fleury.nvim; bronze text, golden keywords, orange strings.
+- `lua/theme.lua`: the same colours for the bars and the home screen
+- `extras/theme.zsh`: the prompt
+- `extras/tmux.conf`: the tmux bar
+- `extras/glow.glsl`: the glow around text in Ghostty
 
-`<space>z` turns the see-through background on or off (on by default), so
-the terminal's own background, blur or background image shows through.
-
-The theme also gives the terminal its background colour while Neovim runs
-(and hands it back on exit), so the see-through editor and the window
-padding are tinted by the theme, with the terminal's own opacity and blur.
-`vim.g.theme_terminal_bg = false` in `lua/config/options.lua` turns that off.
-
-Both choices are saved in `theme.json` in this folder. The file is in git:
-commit it and every machine that pulls the config gets the same look.
-
-Colours live in
-`lua/theme/palettes.lua`; every palette has the same slots, so adding a
-theme is one more table plus a two-line file in `colors/`.
+`:` and `/` open in a box in the middle of the screen (noice.nvim; `:Noice`
+shows old messages). Lines with problems get a coloured line number and a
+count; the cursor's line shows the message in a bubble.
 
 The bottom bar shows mode, git branch and repo status (`↑↓` ahead/behind,
 `●` staged, `✚` changed, `?` untracked, `✖` conflicts, `≡` stashes, then
@@ -173,8 +173,7 @@ in `lua/config/icons.lua`.
 
 The indent line of the block the cursor is in is lit up
 (mini.indentscope). Thin bars beside the line numbers mark added, changed and removed lines
-(gitsigns); `]h` and `[h` jump between them. `lagoon` lights up the whole cursor line; a palette chooses
-that with `cursorline = true`.
+(gitsigns); `]h` and `[h` jump between them.
 
 Starting `nvim` without a file opens the home screen (`:Home` reopens it).
 
@@ -230,8 +229,6 @@ Brackets and quotes close themselves as you type (mini.pairs).
 | `<space>r`        | Recompile                      |
 | `<space>k`        | Close the compile window       |
 | `<space>j`        | Jump to a recent project       |
-| `<space>n`        | Next theme                     |
-| `<space>z`        | See-through background         |
 | `]e` / `[e`       | Next / previous compile error  |
 
 ### Code (LSP)

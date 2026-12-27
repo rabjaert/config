@@ -5,10 +5,10 @@
 #
 # Safe to run again: it only installs what is missing.
 #   - with Homebrew: Neovim, tmux, git, ripgrep, fzf, fd, node, the
-#     tree-sitter CLI, Ghostty and the Iosevka font
+#     tree-sitter CLI, Ghostty and the Cascadia Mono font
 #   - links extras/tmux.conf and extras/ghostty.conf into place (an existing
 #     file is kept as <name>.bak.<time>)
-#   - adds the prompt colours in extras/fleury.zsh to ~/.zshrc
+#   - adds the prompt colours in extras/theme.zsh to ~/.zshrc
 # Plugins, parsers and language servers install themselves the first time
 # Neovim starts.
 
@@ -42,9 +42,9 @@ command -v tree-sitter >/dev/null || brew install tree-sitter-cli || brew instal
 echo "==> Ghostty"
 [ -d /Applications/Ghostty.app ] || brew install --cask ghostty
 
-echo "==> Iosevka font"
-if ! ls "$HOME/Library/Fonts" /Library/Fonts 2>/dev/null | grep -qi '^iosevka'; then
-  brew install --cask font-iosevka
+echo "==> Cascadia Mono font"
+if ! ls "$HOME/Library/Fonts" /Library/Fonts 2>/dev/null | grep -qi '^cascadiamono'; then
+  brew install --cask font-cascadia-mono
 fi
 
 # link <file in the repo> <where the program looks for it>
@@ -65,11 +65,15 @@ link "$CONFIG/extras/ghostty.conf" "$HOME/Library/Application Support/com.mitche
 
 echo "==> Prompt colours"
 touch "$HOME/.zshrc"
-if ! grep -q 'extras/fleury.zsh' "$HOME/.zshrc"; then
+# the file was called fleury.zsh before
+if grep -q 'extras/fleury.zsh' "$HOME/.zshrc"; then
+  sed -i.bak 's#extras/fleury\.zsh#extras/theme.zsh#g' "$HOME/.zshrc"
+fi
+if ! grep -q 'extras/theme.zsh' "$HOME/.zshrc"; then
   {
     echo
     echo "# Prompt and ls colours that match the Neovim theme"
-    echo '[ -f ~/.config/nvim/extras/fleury.zsh ] && source ~/.config/nvim/extras/fleury.zsh'
+    echo '[ -f ~/.config/nvim/extras/theme.zsh ] && source ~/.config/nvim/extras/theme.zsh'
   } >> "$HOME/.zshrc"
 fi
 

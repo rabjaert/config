@@ -81,7 +81,7 @@ local MENU_WIDTH = 38
 local ns = api.nvim_create_namespace("dashboard")
 
 local function set_highlights()
-	local p = theme.palette()
+	local p = theme.palette
 	for r = 1, 6 do
 		api.nvim_set_hl(0, "DashHeader" .. r, { fg = theme.mix(p.banner[2], p.banner[1], (r - 1) / 5), bold = true })
 	end

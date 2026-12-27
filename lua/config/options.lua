@@ -7,7 +7,7 @@ local o = vim.opt
 o.number = true
 o.relativenumber = true
 o.cursorline = true
-o.cursorlineopt = "number" -- uthev bare linjenummeret (temaet kan velge hele linjen)
+o.cursorlineopt = "number" -- uthev bare linjenummeret
 o.signcolumn = "yes" -- git-merker fra gitsigns
 o.statuscolumn = "%l %s" -- linjenummer først, så git-merket
 
@@ -35,7 +35,7 @@ o.listchars = {
 	extends = "›",
 	precedes = "‹",
 }
-o.guifont = "Iosevka:h20" -- for GUI-er som Neovide
+o.guifont = "Cascadia Mono:h20" -- for GUI-er som Neovide
 
 -- Input
 o.mouse = "" -- kun tastatur

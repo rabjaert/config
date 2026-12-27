@@ -31,14 +31,23 @@ vim.lsp.config("html", {
 })
 
 vim.diagnostic.config({
+	-- A dot and the number of problems on every line but the cursor's, where
+	-- lua/plugins/inline-diagnostic.lua shows the messages
 	virtual_text = {
+		current_line = false,
 		spacing = 2,
-		-- one dot for the line, however many problems it has
-		prefix = function(_, i)
-			return i == 1 and "●" or ""
+		prefix = function(_, i, total)
+			return i == total and ("● " .. total) or ""
+		end,
+		format = function()
+			return ""
 		end,
 	},
-	signs = false,
+	-- no icons, only the line number in the colour of the worst problem
+	signs = {
+		text = { "", "", "", "" },
+		numhl = { "DiagnosticError", "DiagnosticWarn", "DiagnosticInfo", "DiagnosticHint" },
+	},
 	underline = true,
 	severity_sort = true,
 })

@@ -14,8 +14,8 @@
 # pass, gnupg and docker-credential-pass, so Docker keeps its logins in pass.
 # psql 18 comes from PostgreSQL's own apt repository (with its signing key).
 #
-# It also copies this config to ~/.config/nvim and extras/tmux.conf to
-# ~/.config/tmux/tmux.conf (backing up any existing ones).
+# It also copies this config to ~/.config/nvim (unless it is already there) and
+# links extras/tmux.conf to ~/.config/tmux/tmux.conf, backing up existing ones.
 
 set -euo pipefail
 
@@ -141,11 +141,16 @@ if [ "$CONFIG_SRC" != "$HOME/.config/nvim" ]; then
 fi
 
 echo "==> tmux config"
+# a link, so a git pull in ~/.config/nvim updates tmux too
+TMUX_SRC="$HOME/.config/nvim/extras/tmux.conf"
+TMUX_DST="$HOME/.config/tmux/tmux.conf"
 mkdir -p "$HOME/.config/tmux"
-if [ -e "$HOME/.config/tmux/tmux.conf" ]; then
-  mv "$HOME/.config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf.bak.$(date +%s)"
+if [ "$(readlink "$TMUX_DST" 2>/dev/null)" != "$TMUX_SRC" ]; then
+  if [ -e "$TMUX_DST" ] || [ -L "$TMUX_DST" ]; then
+    mv "$TMUX_DST" "$TMUX_DST.bak.$(date +%s)"
+  fi
+  ln -s "$TMUX_SRC" "$TMUX_DST"
 fi
-cp "$CONFIG_SRC/extras/tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
 echo
 echo "Done. Versions:"

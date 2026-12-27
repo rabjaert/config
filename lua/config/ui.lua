@@ -1,6 +1,6 @@
 -- lua/config/ui.lua :: cursor shape, the statusline and the top bar.
 --
--- Colours come from the active palette (lua/theme/palettes.lua). Nothing here
+-- Colours come from lua/theme.lua. Nothing here
 -- redefines a highlight group while you work: every mode has its own groups,
 -- made once per colorscheme, so switching mode never repaints the screen.
 --
@@ -71,14 +71,9 @@ vim.opt.guicursor = {
 -- Highlights (rebuilt only when the colorscheme changes)
 ---------------------------------------------------------------------------
 local function set_highlights()
-	local p = theme.palette()
-	local glass = vim.g.theme_glass
-	-- A palette can pick its own statusline colours with `stl`: the bar in the
-	-- middle, the branch and position blocks, and the arrows between them.
-	local s = p.stl or {}
-	local bar = s.bar or (glass and "NONE" or p.bg0)
-	local seg = s.seg and (glass and "NONE" or s.seg) or p.bg2
-	local sep = s.sep or p.bg2
+	local p = theme.palette
+	local bar = "NONE" -- see-through
+	local seg = p.bg2
 	local function hl(name, opts)
 		api.nvim_set_hl(0, name, opts)
 	end
@@ -93,7 +88,7 @@ local function set_highlights()
 		hl("StlMode_" .. key, { fg = p.bg0, bg = color, bold = true })
 		hl("StlModeToSeg_" .. key, { fg = color, bg = seg })
 	end
-	hl("StlSegToBar", { fg = sep, bg = bar })
+	hl("StlSegToBar", { fg = seg, bg = bar })
 
 	on_seg("StlAhead", p.teal)
 	on_seg("StlStaged", p.green)
@@ -111,7 +106,7 @@ local function set_highlights()
 	on_bar("StlMod", p.accent, { bold = true })
 	on_bar("StlAdd", p.green)
 	on_bar("StlChange", p.yellow)
-	on_bar("StlScope", p.func)
+	on_bar("StlScope", p.orange)
 	on_bar("StlDel", p.red)
 	on_bar("StlPin", p.purple, { bold = true })
 	on_bar("StlUnsaved", p.orange)
@@ -127,31 +122,29 @@ local function set_highlights()
 	on_bar("StlText", p.dim)
 	hl("StlRec", { fg = p.bg0, bg = p.red, bold = true })
 
-	-- Top bar: the open file on the editor's background, the others darker.
+	-- Top bar: the open file in bright bold text, the others dimmed.
 	-- A file with errors or warnings gets its name in that colour.
-	local top = glass and "NONE" or p.bg
-	local rest = glass and "NONE" or p.bg0
-	local sel = { bg = top, bold = true, italic = p.tab_italic }
-	hl("TopFill", { bg = rest })
-	hl("TopEmpty", { bg = top })
-	hl("TopBuf", { fg = p.comment, bg = rest })
-	hl("TopBufErr", { fg = theme.mix(p.red, p.bg, 0.7), bg = rest })
-	hl("TopBufWarn", { fg = theme.mix(p.yellow, p.bg, 0.7), bg = rest })
-	hl("TopBufMod", { fg = p.accent2, bg = rest })
-	hl("TopBufClose", { fg = p.mute, bg = rest })
+	local sel = { bg = bar, bold = true }
+	hl("TopFill", { bg = bar })
+	hl("TopEmpty", { bg = bar })
+	hl("TopBuf", { fg = p.comment, bg = bar })
+	hl("TopBufErr", { fg = theme.mix(p.red, p.bg, 0.7), bg = bar })
+	hl("TopBufWarn", { fg = theme.mix(p.yellow, p.bg, 0.7), bg = bar })
+	hl("TopBufMod", { fg = p.accent2, bg = bar })
+	hl("TopBufClose", { fg = p.mute, bg = bar })
 	hl("TopSel", vim.tbl_extend("force", sel, { fg = p.bright }))
 	hl("TopSelErr", vim.tbl_extend("force", sel, { fg = p.red }))
 	hl("TopSelWarn", vim.tbl_extend("force", sel, { fg = p.yellow }))
-	hl("TopSelMark", { fg = p.accent, bg = top })
-	hl("TopSelMod", { fg = p.accent2, bg = top })
-	hl("TopSelClose", { fg = p.mute, bg = top })
-	hl("TopInfo", { fg = p.mute, bg = rest })
+	hl("TopSelMark", { fg = p.accent, bg = bar })
+	hl("TopSelMod", { fg = p.accent2, bg = bar })
+	hl("TopSelClose", { fg = p.mute, bg = bar })
+	hl("TopInfo", { fg = p.mute, bg = bar })
 
 	-- File icons, once for each place they are drawn
 	for _, name in ipairs(icons.colors) do
 		hl("StlIco_" .. name, { fg = p[name], bg = bar })
-		hl("TopBufIco_" .. name, { fg = p[name], bg = rest })
-		hl("TopSelIco_" .. name, { fg = p[name], bg = top })
+		hl("TopBufIco_" .. name, { fg = p[name], bg = bar })
+		hl("TopSelIco_" .. name, { fg = p[name], bg = bar })
 	end
 end
 

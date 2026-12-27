@@ -37,11 +37,10 @@ With the repo cloned to `~/.config/nvim` on the Mac, one script does it:
 bash ~/.config/nvim/install-mac.sh
 ```
 
-It installs the Iosevka font (and Ghostty and the command-line tools, if
+It installs the Cascadia Mono font (and Ghostty and the command-line tools, if
 missing), links `extras/ghostty.conf` and `extras/tmux.conf` into place,
-and adds the prompt colours in `extras/fleury.zsh` to `~/.zshrc`. The
-Ghostty config has the font, the fleury colours, a slightly see-through
-window and the drop-down terminal on Cmd+`. Edit it in the repo; Ghostty
+and adds the prompt colours in `extras/theme.zsh` to `~/.zshrc`. The
+Ghostty config has the font, the Rosé Pine colours, the background picture and the drop-down terminal on Cmd+`. Edit it in the repo; Ghostty
 reloads it with Cmd+Shift+,.
 
 ### 1.3 Teach the VM about Ghostty (once)
@@ -55,14 +54,7 @@ infocmp -x xterm-ghostty | limactl shell default tic -x -
 
 Replace `default` with your VM's name (`limactl list` shows it).
 
-### 1.4 Get the config into the VM
-
-Lima mounts your Mac home folder **read-only** inside the VM by default, so
-unzip the config somewhere in your Mac home, e.g. `~/nvim-config/nvim`. The
-VM can then read it from the same path.
-
-That's all on the Mac. **Nothing else** (no Neovim, no brew packages) is
-needed there.
+That's all on the Mac.
 
 ---
 
@@ -76,9 +68,11 @@ limactl shell default
 
 ### 2.1 Run the install script
 
+The VM has its own clone of the repo:
+
 ```sh
-cd ~/nvim-config/nvim        # the Mac path, visible read-only in the VM
-bash install-linux.sh
+git clone https://github.com/rabjaert/noevim-config.git ~/.config/nvim
+bash ~/.config/nvim/install-linux.sh
 source ~/.bashrc
 ```
 
@@ -96,10 +90,8 @@ It installs (into `~/.local`, sudo only for apt):
 | unzip, curl      | Mason downloads                             |
 | rustup + rustfmt | Rust formatting (only if Rust is missing)   |
 
-It also copies:
-
-- the Neovim config to `~/.config/nvim`
-- `extras/tmux.conf` to `~/.config/tmux/tmux.conf`
+It also links `extras/tmux.conf` to `~/.config/tmux/tmux.conf`, so `git pull`
+updates that too.
 
 ### 2.2 First launch
 
@@ -134,7 +126,7 @@ Restart Neovim once everything is done.
 | Install on the Mac | Install in Lima                                   |
 | ------------------ | ------------------------------------------------- |
 | Ghostty            | everything else, via `install-linux.sh`:          |
-| the Iosevka font   | Neovim, tmux, tree-sitter CLI, git, ripgrep, fzf, |
+| Cascadia Mono      | Neovim, tmux, tree-sitter CLI, git, ripgrep, fzf, |
 | terminfo step 1.3  | fd, C compiler, node, rustfmt, + the config files |
 
 Language servers, formatters, parsers and plugins are never installed by
@@ -157,8 +149,8 @@ hand: they come from `languages.lua` on first launch.
 
 ## Changing things later
 
-- **Theme**: `<space>n` cycles `ember`, `lagoon`, `cracked` and `fleury`;
-  colours are in `lua/theme/palettes.lua`.
+- **Theme**: `lua/plugins/rose-pine.lua` and `lua/theme.lua`; the picture and
+  font are in `extras/ghostty.conf`.
 - **Languages**: `languages.lua`.
 - **Keymaps**: `README.md` lists them all; press `<space>` and wait to see
   them in Neovim.

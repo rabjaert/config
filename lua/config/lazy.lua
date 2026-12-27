@@ -10,7 +10,7 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   spec = { { import = "plugins" } },
-  install = { colorscheme = { "ember" } },
+  install = { colorscheme = { "rose-pine" } },
   change_detection = { notify = false },
   performance = {
     rtp = {
