@@ -12,9 +12,10 @@ return {
 		smear_insert_mode = false, -- no animation while typing
 
 		stiffness = 0.8, -- fast head
-		trailing_stiffness = 0.4, -- slower tail, so the trail is visible
-		damping = 0.9,
+		trailing_stiffness = 0.3, -- slower tail; lower gives a longer trail
+		damping = 0.9, -- lower is bouncier
 		distance_stop_animating = 0.3,
+		transparent_bg_fallback_color = require("theme").palette.bg, -- the editor is see-through
 
 		-- Smooth diagonal edges on the trail. Needs a terminal that draws the
 		-- "Symbols for Legacy Computing" block (Ghostty does); set to false if
