@@ -66,6 +66,17 @@ end
 map({ "n", "i", "v" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save" })
 map({ "n", "i", "v" }, "<C-q>", "<cmd>q<cr>", { desc = "Quit window" })
 
+-- Leave insert mode without reaching for Esc: press j then k quickly
+map("i", "jk", "<Esc>", { desc = "Normal mode" })
+
+-- Uppercase the word you just typed / are standing on (Caps Lock is Ctrl).
+-- In insert mode you keep typing where you were. For a selection, use U.
+map("i", "<C-g>u", "<Esc>gUiwgi", { desc = "Uppercase word" })
+map("n", "<C-g>u", "gUiw", { desc = "Uppercase word" })
+-- Same for lowercase. For a selection, use u.
+map("i", "<C-g>l", "<Esc>guiwgi", { desc = "Lowercase word" })
+map("n", "<C-g>l", "guiw", { desc = "Lowercase word" })
+
 -- Window navigation
 map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
 map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
