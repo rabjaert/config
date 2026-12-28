@@ -748,16 +748,20 @@ au({ "LspAttach", "LspDetach" }, {
 	end,
 })
 
-au({ "BufModifiedSet", "BufWritePost", "BufDelete", "BufAdd" }, {
-	group = aug,
-	callback = function()
-		vim.schedule(function()
-			count_modified()
-			redraw()
-			vim.cmd.redrawtabline()
-		end)
-	end,
-})
+local function refresh_modified()
+	vim.schedule(function()
+		count_modified()
+		redraw()
+		vim.cmd.redrawtabline()
+	end)
+end
+au({ "BufWritePost", "BufDelete", "BufAdd" }, { group = aug, callback = refresh_modified })
+-- Neovim 0.13 replaced BufModifiedSet with OptionSet "modified"
+if vim.fn.has("nvim-0.13") == 1 then
+	au("OptionSet", { group = aug, pattern = "modified", callback = refresh_modified })
+else
+	au("BufModifiedSet", { group = aug, callback = refresh_modified })
+end
 
 au("DirChanged", {
 	group = aug,
