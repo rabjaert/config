@@ -38,8 +38,7 @@ bash ~/.config/nvim/install-mac.sh
 ```
 
 It installs the Cascadia Mono font (and Ghostty and the command-line tools, if
-missing), links `extras/ghostty.conf` and `extras/tmux.conf` into place,
-and adds the prompt colours in `extras/theme.zsh` to `~/.zshrc`. The
+missing) and links `extras/ghostty.conf` and `extras/tmux.conf` into place. The
 Ghostty config has the font, the Rosé Pine colours, the background picture and the drop-down terminal on Cmd+`. Edit it in the repo; Ghostty
 reloads it with Cmd+Shift+,.
 

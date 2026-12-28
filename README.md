@@ -124,9 +124,8 @@ rustup component add rustfmt
 ```
 
 `install-mac.sh` installs what is missing with Homebrew (Neovim, tmux, git,
-ripgrep, fzf, fd, node, the tree-sitter CLI, Ghostty and the Cascadia Mono font),
-links `extras/tmux.conf` and `extras/ghostty.conf` into place, and adds the
-prompt colours in `extras/theme.zsh` to `~/.zshrc`. After a `git pull`,
+ripgrep, fzf, fd, node, the tree-sitter CLI, Ghostty and the Cascadia Mono font)
+and links `extras/tmux.conf` and `extras/ghostty.conf` into place. After a `git pull`,
 the linked files are already up to date; run the script again only when it
 has changed.
 
@@ -135,7 +134,7 @@ Check health with `:checkhealth`, `:Lazy`, `:Mason`, `:ConformInfo`.
 ## Updating a machine
 
 `git pull` in `~/.config/nvim` updates everything that lives in the repo:
-Neovim, Ghostty (colours, picture, glow), the prompt and tmux. New plugins
+Neovim, Ghostty (colours, picture, glow) and tmux. New plugins
 install themselves the next time Neovim starts. Then press Cmd+Shift+, in
 Ghostty and open a new tab.
 
@@ -151,7 +150,7 @@ slightly lighter dim colours and italics only on comments and keywords. The
 editor is see-through, so the picture from `extras/ghostty.conf` shows.
 
 - `lua/theme.lua`: the same colours for the bars and the home screen
-- `extras/theme.zsh`: the prompt
+- `extras/ghostty.conf`: the terminal colours, picture and font
 - `extras/tmux.conf`: the tmux bar
 - `extras/glow.glsl`: the glow around text in Ghostty
 

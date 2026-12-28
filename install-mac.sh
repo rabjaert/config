@@ -8,7 +8,6 @@
 #     tree-sitter CLI, Ghostty and the Cascadia Mono font
 #   - links extras/tmux.conf and extras/ghostty.conf into place (an existing
 #     file is kept as <name>.bak.<time>)
-#   - adds the prompt colours in extras/theme.zsh to ~/.zshrc
 # Plugins, parsers and language servers install themselves the first time
 # Neovim starts.
 
@@ -62,20 +61,6 @@ link() {
 echo "==> Config files"
 link "$CONFIG/extras/tmux.conf" "$HOME/.config/tmux/tmux.conf"
 link "$CONFIG/extras/ghostty.conf" "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
-
-echo "==> Prompt colours"
-touch "$HOME/.zshrc"
-# the file was called fleury.zsh before
-if grep -q 'extras/fleury.zsh' "$HOME/.zshrc"; then
-  sed -i.bak 's#extras/fleury\.zsh#extras/theme.zsh#g' "$HOME/.zshrc"
-fi
-if ! grep -q 'extras/theme.zsh' "$HOME/.zshrc"; then
-  {
-    echo
-    echo "# Prompt and ls colours that match the Neovim theme"
-    echo '[ -f ~/.config/nvim/extras/theme.zsh ] && source ~/.config/nvim/extras/theme.zsh'
-  } >> "$HOME/.zshrc"
-fi
 
 echo
 echo "Done. Open a new Ghostty window, then start nvim."
