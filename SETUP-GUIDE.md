@@ -70,7 +70,7 @@ limactl shell default
 The VM has its own clone of the repo:
 
 ```sh
-git clone https://github.com/rabjaert/noevim-config.git ~/.config/nvim
+git clone https://github.com/rabjaert/config.git ~/.config/nvim
 bash ~/.config/nvim/install-linux.sh
 source ~/.bashrc
 ```
