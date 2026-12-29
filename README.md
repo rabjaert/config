@@ -208,6 +208,7 @@ Brackets and quotes close themselves as you type (mini.pairs).
 | `Ctrl-p`         | Find file in git repo     |
 | `<space>b`       | Switch buffer             |
 | `<space>/`       | Grep project              |
+| `<space>F`       | Grep project (same as /)  |
 | `<space>*`       | Grep word under cursor    |
 | `<space>o`       | Recent files              |
 | `<space>x`       | Command palette (M-x)     |

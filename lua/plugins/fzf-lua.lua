@@ -8,6 +8,7 @@ return {
     { "<C-p>", "<cmd>FzfLua git_files<cr>", desc = "Find file in git repo" },
     { "<leader>b", "<cmd>FzfLua buffers<cr>", desc = "Switch buffer" },
     { "<leader>/", "<cmd>FzfLua live_grep<cr>", desc = "Grep project" },
+    { "<leader>F", "<cmd>FzfLua live_grep<cr>", desc = "Grep project" },
     { "<leader>*", "<cmd>FzfLua grep_cword<cr>", desc = "Grep word under cursor" },
     { "<leader>o", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files" },
     { "<leader>x", "<cmd>FzfLua commands<cr>", desc = "Commands (M-x)" },
