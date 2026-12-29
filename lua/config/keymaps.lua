@@ -154,9 +154,17 @@ local term_buf, term_win = nil, nil
 
 local function toggle_terminal(cmd)
 	if term_win and vim.api.nvim_win_is_valid(term_win) then
-		vim.api.nvim_win_close(term_win, false)
+		local buf = vim.api.nvim_win_get_buf(term_win)
+		if vim.bo[buf].buftype == "terminal" then
+			if not pcall(vim.api.nvim_win_close, term_win, false) then
+				if not pcall(vim.cmd, "buffer #") then
+					vim.cmd("enew")
+				end
+			end
+			term_win = nil
+			return
+		end
 		term_win = nil
-		return
 	end
 
 	if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
