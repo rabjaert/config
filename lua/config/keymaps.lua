@@ -99,6 +99,7 @@ map("n", "<leader>ws", "<C-w>s", { desc = "Split horizontally" })
 -- Buffers (<space>b picks a buffer via fzf-lua)
 map("n", "<leader><Tab>", "<C-^>", { desc = "Alternate buffer" })
 map("n", "<leader>q", "<cmd>bd<cr>", { desc = "Close buffer" })
+map("n", "<leader>N", "<cmd>enew<cr>", { desc = "New empty buffer" })
 
 -- Quickfix: <space>Enter opens the entry in a split on the right
 vim.api.nvim_create_autocmd("FileType", {

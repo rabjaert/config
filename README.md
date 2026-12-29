@@ -260,6 +260,7 @@ Brackets and quotes close themselves as you type (mini.pairs).
 | `<space>w=`              | Equalise windows                             |
 | `<space>Tab`             | Alternate buffer                             |
 | `<space>q`               | Close buffer                                 |
+| `<space>N`               | New empty buffer                             |
 | `<space>ee` / `e.` / `e,`| Oil here / in hsplit / in vsplit             |
 | `<space>.`               | Set working directory to current folder      |
 | `<space>tt` / `t.` / `t,`| Toggle terminal: fullscreen / bottom / right |
