@@ -157,7 +157,8 @@ local function toggle_terminal(cmd)
 		local buf = vim.api.nvim_win_get_buf(term_win)
 		if vim.bo[buf].buftype == "terminal" then
 			if not pcall(vim.api.nvim_win_close, term_win, false) then
-				if not pcall(vim.cmd, "buffer #") then
+				-- From an empty buffer, # can be the terminal itself
+				if vim.fn.bufnr("#") == buf or not pcall(vim.cmd, "buffer #") then
 					vim.cmd("enew")
 				end
 			end
