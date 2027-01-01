@@ -20,6 +20,14 @@ vim.lsp.config("rust_analyzer", {
 			didChangeWatchedFiles = { dynamicRegistration = false },
 		},
 	},
+	settings = {
+		["rust-analyzer"] = {
+			-- Analyse crates when needed instead of all of them at startup
+			cachePriming = { enable = false },
+			-- On save, only check the crate you're in, not the whole workspace
+			check = { workspace = false },
+		},
+	},
 })
 
 -- Neovim calls HTML files with {% %} tags "htmldjango"; the server only knows "html".
