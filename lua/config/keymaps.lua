@@ -22,8 +22,8 @@ map("n", "<leader>,", duplicate_line, { desc = "Duplicate line" })
 -- ThePrimeagen's remaps
 ----------------------------------------------------------------------
 -- Move selected lines with J / K
-map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
-map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
+map("x", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down" })
+map("x", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up" })
 
 -- Join lines without moving the cursor
 map("n", "J", "mzJ`z", { desc = "Join lines (keep cursor)" })
